@@ -7,6 +7,7 @@ import {
   VectorLayerLoadHandler,
   VectorLayerLoadRequest,
   VectorLayerOptions,
+  isEngineLayerStyle,
   isOlFlatStyleLike
 } from '@igo2/geo';
 import { ObjectUtils } from '@igo2/utils';
@@ -162,7 +163,10 @@ class IndexedDbVectorLayerExtensionInstance implements VectorLayerExtensionInsta
         title: options.title,
         visible: this.context.layer.getVisible(),
         opacity: this.context.layer.getOpacity(),
-        style: isOlFlatStyleLike(options.style) ? options.style : undefined,
+        style:
+          isOlFlatStyleLike(options.style) || isEngineLayerStyle(options.style)
+            ? options.style
+            : undefined,
         offline: Object.assign({}, options.offline, {
           enabled: true,
           contextUri: offline.contextUri

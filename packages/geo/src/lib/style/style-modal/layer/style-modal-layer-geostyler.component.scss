@@ -1,0 +1,14 @@
+.symbolizer-editor-modal {
+  max-height: 85vh;
+
+  .ant-modal-content {
+    display: flex;
+    flex-direction: column;
+    max-height: 85vh;
+  }
+
+  .ant-modal-body {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}

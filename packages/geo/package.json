@@ -44,6 +44,7 @@
   },
   "peerDependencies": {
     "@angular/animations": "^21.0.0",
+    "@angular/cdk": "^21.0.0",
     "@angular/common": "^21.0.0",
     "@angular/core": "^21.0.0",
     "@angular/forms": "^21.0.0",
@@ -56,6 +57,8 @@
     "@mat-datetimepicker/core": "^17.0.0",
     "geostyler-legend": "^5.2.0",
     "geostyler-openlayers-parser": "^5.7.0",
+    "geostyler-sld-parser": "^9.2.0",
+    "geostyler-web-components": "file:./geostyler-web-components-0.1.1.tgz",
     "@turf/boolean-intersects": "^7.3.0",
     "@turf/buffer": "^7.3.0",
     "@turf/helpers": "^7.3.0",

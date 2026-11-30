@@ -22,6 +22,17 @@ export function isEngineLayerStyle(value: unknown): value is EngineLayerStyle {
   return isRecord(value) && typeof value['type'] === 'string';
 }
 
+export function isSpecificEngineLayerStyle(
+  value: unknown,
+  type: string
+): value is EngineLayerStyle {
+  return isEngineLayerStyle(value) && value.type === type;
+}
+
+export function isEditable(value: unknown): boolean {
+  return isOlFlatStyleLike(value) || isEngineLayerStyle(value);
+}
+
 export function isOlFlatStyleLike(value: unknown): value is FlatStyleLike {
   if (!value) return false;
 
@@ -54,7 +65,7 @@ function isOlStyleInstanceArray(value: unknown): value is Style[] {
   return Array.isArray(value) && value.every(isOlStyleInstance);
 }
 
-function isOlStyleFunction(value: unknown): value is StyleFunction {
+export function isOlStyleFunction(value: unknown): value is StyleFunction {
   return typeof value === 'function';
 }
 
@@ -78,7 +89,7 @@ function hasAnyFlatStyleKey(value: Record<string, unknown>): boolean {
   );
 }
 
-function isOlStyleLike(value: unknown): value is StyleLike {
+export function isOlStyleLike(value: unknown): value is StyleLike {
   return (
     !!value &&
     (isOlStyleInstance(value) ||

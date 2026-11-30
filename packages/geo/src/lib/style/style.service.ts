@@ -8,6 +8,7 @@ import {
   AnyOlStyle,
   AnyStyle,
   EngineLayerStyle,
+  StyleConversionTarget,
   StyleEngine,
   StyleEngineKind
 } from './shared/style.interface';
@@ -47,6 +48,23 @@ export class StyleService {
     return engine.getLegend(options);
   }
 
+  async convertTo(
+    options: AnyStyle | undefined,
+    target: StyleConversionTarget
+  ): Promise<AnyStyle | string | undefined> {
+    const conversionEngines = this.findConversionEngine()?.filter(
+      (e) => e.convertTo
+    );
+    let converted: Promise<AnyStyle | string | undefined>;
+    conversionEngines?.find((conversionEngine) => {
+      if (options && conversionEngine.convertTo) {
+        converted = conversionEngine?.convertTo(options, target);
+      }
+    });
+
+    return converted!;
+  }
+
   private findEngine(options: EngineLayerStyle): StyleEngine | undefined {
     const engine = this.engines.find((e) => e.supports(options));
     if (!engine) {
@@ -58,5 +76,13 @@ export class StyleService {
     }
 
     return engine;
+  }
+  private findConversionEngine(): StyleEngine[] | undefined {
+    const engines = this.engines.filter((e) => e.convertTo);
+    if (!engines) {
+      const hintMsg = `No registered provider handles styles conversion.`;
+      console.warn(hintMsg);
+    }
+    return engines;
   }
 }

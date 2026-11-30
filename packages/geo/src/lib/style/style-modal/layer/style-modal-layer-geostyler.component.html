@@ -1,0 +1,9 @@
+<geostyler-style-wc
+  id="styler"
+  locale="fr_FR"
+  [composition]="composition"
+  [debounceMs]="250"
+  [data]="getGeojson()"
+  [geostylerStyle]="geostylerStyle()"
+  (gs-style-change)="onStyleChange($event)"
+></geostyler-style-wc>

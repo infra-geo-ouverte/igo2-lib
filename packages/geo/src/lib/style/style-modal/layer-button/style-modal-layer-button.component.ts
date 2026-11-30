@@ -1,3 +1,9 @@
+import { Dialog } from '@angular/cdk/dialog';
+import {
+  OVERLAY_DEFAULT_CONFIG,
+  Overlay,
+  OverlayContainer
+} from '@angular/cdk/overlay';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -20,10 +26,18 @@ import { LayerMatDialogData } from '../shared/style-modal.interface';
   templateUrl: './style-modal-layer-button.component.html',
   styleUrls: ['./style-modal-layer-button.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Keep this dialog out of CDK's native top layer so Ant overlays can appear above it.
+  providers: [
+    MatDialog,
+    Dialog,
+    Overlay,
+    { provide: OVERLAY_DEFAULT_CONFIG, useValue: { usePopover: false } }
+  ],
   imports: [MatButtonModule, MatTooltipModule, MatIconModule, IgoLanguageModule]
 })
 export class StyleModalLayerButtonComponent {
   private dialog = inject(MatDialog);
+  private overlayContainer = inject(OverlayContainer);
 
   readonly layer = input<VectorLayer>();
 
@@ -34,10 +48,21 @@ export class StyleModalLayerButtonComponent {
     setTimeout(() => {
       // open the dialog box used to style features
       const data: LayerMatDialogData = { layer: this.layer()! };
-      this.dialog.open(StyleModalLayerComponent, {
+      const overlayElement = this.overlayContainer.getContainerElement();
+      const previousZIndex = overlayElement.style.zIndex;
+      // GeoStyler's nested Ant modal uses z-index 1000.
+      // Lower the CDK overlay first so its nested modal is rendered above the dialog.
+      overlayElement.style.zIndex = '999';
+      const dialogRef = this.dialog.open(StyleModalLayerComponent, {
         disableClose: false,
         data,
+        width: '85vw',
+        maxWidth: '85vw',
+        maxHeight: '85vh',
         autoFocus: false
+      });
+      dialogRef.afterClosed().subscribe(() => {
+        overlayElement.style.zIndex = previousZIndex;
       });
     }, 250);
   }

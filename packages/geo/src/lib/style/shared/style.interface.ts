@@ -7,6 +7,7 @@ import { FlatStyleLike } from 'ol/style/flat';
 
 export const StyleEngineKind = ['Geostyler', 'Mapbox'] as const;
 export type StyleEngineKind = (typeof StyleEngineKind)[number];
+export type StyleConversionTarget = 'ol' | 'sld' | 'Geostyler';
 
 export type AnyOlStyle = StyleLike | FlatStyleLike;
 export type AnyStyle = AnyOlStyle | EngineLayerStyle;
@@ -34,6 +35,10 @@ export interface StyleEngine<T extends EngineLayerStyle = EngineLayerStyle> {
     ol: olLayerVectorTile | olLayerVector
   ): Promise<AnyOlStyle>;
   getLegend?(options: T): Promise<string | undefined>;
+  convertTo?(
+    options: AnyStyle | undefined,
+    target: StyleConversionTarget
+  ): Promise<AnyStyle | string | undefined>;
 }
 
 export enum FontType {
