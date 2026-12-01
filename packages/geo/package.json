@@ -58,7 +58,7 @@
     "geostyler-legend": "^5.2.0",
     "geostyler-openlayers-parser": "^5.7.0",
     "geostyler-sld-parser": "^9.2.0",
-    "geostyler-web-components": "file:./geostyler-web-components-0.1.1.tgz",
+    "geostyler-webcomponent": "file:./geostyler-webcomponents-0.0.1.tgz",
     "@turf/boolean-intersects": "^7.3.0",
     "@turf/buffer": "^7.3.0",
     "@turf/helpers": "^7.3.0",

@@ -10,7 +10,7 @@ import { GeoJSONFeatureCollection } from 'ol/format/GeoJSON';
 import GeoJSON from 'ol/format/GeoJSON';
 import Geometry from 'ol/geom/Geometry';
 
-import 'geostyler-web-components/geostyler-web-component';
+import 'geostyler-webcomponent/geostyler-web-component';
 
 import { VectorLayer } from '../../../layer/shared/layers/vector-layer';
 import { VectorTileLayer } from '../../../layer/shared/layers/vectortile-layer';
