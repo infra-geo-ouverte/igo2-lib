@@ -133,7 +133,7 @@ export class DrawPopupComponent {
       if (this.data.olGeometry instanceof OlFeature) {
         const longitude = this.data.olGeometry.get('longitude');
         const latitude = this.data.olGeometry.get('latitude');
-        this.longlatDD = roundCoordTo([longitude, latitude], 5);
+        this.longlatDD = roundCoordTo([longitude, latitude], 6);
         this.coordinatesInDD = '(' + latitude + ', ' + longitude + ')';
       } else {
         const point4326 = transform(
@@ -141,7 +141,7 @@ export class DrawPopupComponent {
           projection,
           'EPSG:4326'
         );
-        this.longlatDD = roundCoordTo([point4326[0], point4326[1]], 5);
+        this.longlatDD = roundCoordTo([point4326[0], point4326[1]], 6);
         this.coordinatesInDD =
           '(' + this.longlatDD[1] + ', ' + this.longlatDD[0] + ')';
       }
