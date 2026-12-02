@@ -85,6 +85,7 @@
       },
       "workspace": {
         "toggleWorkspace": "Open/Close the table view",
+        "openWorkspace": "Open the table view",
         "ogcFilter.close": "Close",
         "ogcFilter.title": "Filters",
         "ogcFilter.tooltip": "Apply filters",
