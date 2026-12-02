@@ -61,7 +61,7 @@
         "sortDefault": "Trier par défaut",
         "sortContextOrder": "Replacer selon la date de création",
         "userAccount": "Profils utilisateurs",
-        "filterUser": "Filtrer par groupe d'utilisateur",
+        "filterUser": "Filtrer par groupe d'utilisateurs",
         "emptyContext": "Contexte vide",
         "emptyContextTooltip": "Créer un nouveau contexte vide",
         "contextMap": "Contexte à partir de la carte",
