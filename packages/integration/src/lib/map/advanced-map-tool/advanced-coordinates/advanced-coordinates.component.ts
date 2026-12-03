@@ -175,7 +175,7 @@ export class AdvancedCoordinatesComponent implements OnInit, OnDestroy {
     const code = this.inputProj.code;
     let decimal = 2;
     if (code.includes('EPSG:4326') || code.includes('EPSG:4269')) {
-      decimal = 5;
+      decimal = 6;
     }
     this.units = code === 'EPSG:4326' || code === 'EPSG:4269';
     const coord = this.map.viewController
