@@ -11,14 +11,14 @@
       },
       "dragDrop": {
         "cannot": {
-          "dropInsideItself": "Impossible de bouger l'item à l'intérieur de lui même",
+          "dropInsideItself": "Impossible de bouger l'item à l'intérieur de lui-même",
           "maxLevel": "Le maximum de niveau hiérarchique est atteint ({{value}})"
         }
       },
       "formDialog": {
         "cancelButtonText": "Annuler",
         "processButtonText": "Confirmer",
-        "title": "Veuiller remplir le formulaire"
+        "title": "Veuillez remplir le formulaire"
       },
       "table": {
         "filter": "Filtre"

@@ -12,7 +12,7 @@
         "baseLayers": "Fonds de carte",
         "unavailableTitle": "Catalogue indisponible",
         "unavailable": "Le catalogue '{{value}}' est indisponible pour le moment ou vous n'avez pas les permissions requises.",
-        "someUnavailable": "Certaines couches d'information du catalogue sont indisponible pour le moment ou vous n'avez pas les permissions requises.",
+        "someUnavailable": "Certaines couches d'information du catalogue sont indisponibles pour le moment ou vous n'avez pas les permissions requises.",
         "externalProvider": {
           "catalog": "Ce catalogue provient d'une organisation externe.",
           "group": "Ces couches proviennent d'une organisation externe.",
@@ -73,7 +73,7 @@
           "text": "Erreur de la conversion du fichier en geojson. Il est possible que le fichier soit trop volumineux, essayer de l'importer en format geojson"
         },
         "epsgUndefined": {
-          "text": "Le projection pour le fichier <strong> {{fileName}} </strong> n'a pas pu être détecté automatiquement. Veuillez sélectionner une projection afin de poursuivre le téléversement.",
+          "text": "La projection pour le fichier <strong> {{fileName}} </strong> n'a pas pu être détectée automatiquement. Veuillez sélectionner une projection afin de poursuivre le téléversement.",
           "title": "Système de coordonnées (projection)",
           "note": "Si la projection de votre fichier n’est pas dans la liste, vous devez convertir votre fichier vers un système de coordonnées compatible."
         }
@@ -97,7 +97,7 @@
         },
         "popupBlocked": {
           "text": "</br>Veuillez autoriser l'ouverture des fenêtres (popup) dans votre fureteur. </br>Pour Chrome and Edge, à droite dans la barre d'adresse).</br>{{extraMessage}}",
-          "selectAgain": "Faites le correctif et sélectionner à nouveau un format.",
+          "selectAgain": "Faites le correctif et sélectionnez à nouveau un format.",
           "retry": "Veuillez recommencer l'exportation.",
           "title": "Ouverture de fenêtre bloquée par votre fureteur"
         },
@@ -117,7 +117,7 @@
         },
         "separator": "Séparateur",
         "csv.separator": {
-          "auto": "Détection Automatique",
+          "auto": "Détection automatique",
           "comma": "Virgule",
           "semicolon": "Point-virgule"
         },
@@ -189,16 +189,16 @@
           "Or": "Opérateur logique entre les filtres où au moins une (1) condition doit être vraie",
           "PropertyIsEqualTo": "Identique (sensible à la case)",
           "PropertyIsNotEqualTo": "Différent (sensible à la case)",
-          "PropertyIsLike": "Comme. Exemple: *route* trouve toutes les valeurs contenent 'route', peu importe sa position dans l'attribut. route* trouve toutes les valeurs commencant par 'route'. Options avancées : wildCard ='*', singleChar = '.' escapeChar = '!' (sensible à la case)",
+          "PropertyIsLike": "Comme. Exemple: *route* trouve toutes les valeurs contenant 'route', peu importe sa position dans l'attribut. route* trouve toutes les valeurs commençant par 'route'. Options avancées : wildCard ='*', singleChar = '.' escapeChar = '!' (sensible à la case)",
           "PropertyIsGreaterThan": "Plus grand",
           "PropertyIsGreaterThanOrEqualTo": "Plus grand ou égal",
           "PropertyIsLessThan": "Plus petit",
           "PropertyIsLessThanOrEqualTo": "Plus petit ou égal",
-          "PropertyIsBetween": "Doit être contenu entre les limites inférieure et supérieure (les valeurs sont incluses)",
+          "PropertyIsBetween": "Dois être contenu entre les limites inférieure et supérieure (les valeurs sont incluses)",
           "During": "Doit être contenu entre les périodes de temps spécifiées",
           "PropertyIsNull": "Dont l'attribut est nul",
           "Intersects": "Retourne les entités étant en intersection géométrique avec la géométrie fournie",
-          "Within": "Retourne les entités étant entièrement contenue par la géométrie fournie (Within)",
+          "Within": "Retourne les entités étant entièrement contenues par la géométrie fournie (Within)",
           "Contains": "Retourne les entités complètement contenues par la géométrie fournie (Contains)"
         }
       },
@@ -210,7 +210,7 @@
         "addFilter": "Ajouter un filtre vide à la liste courante",
         "removeFilter": "Supprimer le présent filtre à la liste des filtres",
         "toggleFilterState": "Activer/désactiver le présent filtre",
-        "refreshFilters": "Mettre à jour la source de donnée avec les filtres actifs de la liste. Pour activer ce boutton, la couche doit etre visible (et dans les échelles permises) ou veillez modifier le présent filtre.",
+        "refreshFilters": "Mettre à jour la source de donnée avec les filtres actifs de la liste. Pour activer ce bouton, la couche doit être visible (et dans les échelles permises) ou veillez modifier le présent filtre.",
         "layerFiltered": "Cette couche d'information est présentement filtrée.",
         "layerFilterable": "Cette couche d'information est filtrable",
         "filterBy": "Filtrer par",
@@ -241,7 +241,7 @@
           "moreOptions": "Outils du groupe",
           "remove": "Retirer le groupe de la carte",
           "removeDialog": {
-            "group": "Êtes-vous certain de vouloir retirer le groupe de couche de la carte?",
+            "group": "Êtes-vous certain de vouloir retirer le groupe de couches de la carte?",
             "many": "Êtes-vous certain de vouloir retirer tous les éléments sélectionnés de la carte?"
           },
           "hide": "Masquer le groupe",
@@ -295,7 +295,7 @@
           "noLegendScale": "Aucune symbologie disponible pour cette échelle",
           "selectStyle": "Sélectionner le style de la légende",
           "showAll": "Montrer toutes les couches (non visible et hors échelle)",
-          "noLayersVisibleWithShowAllButton": "Aucune couche actuellement visible. Activez le bouton ci haut pour voir toutes les légendes.",
+          "noLayersVisibleWithShowAllButton": "Aucune couche actuellement visible. Activez le bouton ci-haut pour voir toutes les légendes.",
           "noLayersVisibleWithShowAllButtonButZoom": "Aucune couche actuellement visible. Si vous zoomez dans la carte, certaines couches apparaîtront OU activez le bouton ci-haut pour voir toutes les légendes.",
           "noLayersVisible": "Aucune couche actuellement visible.",
           "noLayersVisibleButZoom": "Aucune couche actuellement visible. Par contre, si vous zoomez dans la carte, certaines couches apparaîtront."
@@ -397,8 +397,8 @@
           "copyLink": "Copier le lien dans le presse-papier",
           "printDirections": "Imprimer l'itinéraire",
           "message": {
-            "copyDirections": "Itinéraire copié dans le presse papier",
-            "copyLink": "Lien copié dans le presse papier"
+            "copyDirections": "Itinéraire copié dans le presse-papier",
+            "copyLink": "Lien copié dans le presse-papier"
           },
           "resetStops": "Réinitialiser les arrêts",
           "zoomOnRoute": "Cadrer sur l'itinéraire"
@@ -508,7 +508,7 @@
             "metadataUrl": "Métadonnées",
             "name": "Nom de la couche",
             "urlInfo": "Lien du service web WMS/WFS",
-            "downloadUrl": "Lien de téléchargement de la données"
+            "downloadUrl": "Lien de téléchargement de la donnée"
           },
           "type": {
             "layer": "Couche",
@@ -612,8 +612,8 @@
                 "form.field.title": "Choisir le(s) service(s) de recherche"
               },
               "notice": {
-                "multiple": "Les options des services de recherche sélectionnés ont été réinitialisés.",
-                "single": "Les options du service de recherche sélectionné ont été réinitialisés."
+                "multiple": "Les options des services de recherche sélectionnés ont été réinitialisées.",
+                "single": "Les options du service de recherche sélectionné ont été réinitialisées."
               }
             },
             "datasets": "Jeu de données",
@@ -728,7 +728,7 @@
         "geographie": "Lieux naturels",
         "parc": "Parcs",
         "secteur": "Secteurs",
-        "sites-archeologiques": "Sites archéologiques complet (centroide et réservation)",
+        "sites-archeologiques": "Sites archéologiques complets (centroïde et réservation)",
         "sites-archeologiques-partiel-s": "Sites archéologiques - surfacique (partiel)",
         "zones-inf-archeologique": "Zones d'information archéologiques",
         "grille-borden": "Grille borden",
@@ -763,7 +763,7 @@
         "niveau-eau-partenaires": "Niveaux d'eau lors d'une inondation (avec photos)",
         "niveau-eau-publique": "Niveaux d'eau lors d'une inondation (avec rapports)",
         "reperes-crue": "Repères de crue",
-        "depanneurs-reservoirs": "Dépanneurs et stations service - Réservoir de carburant"
+        "depanneurs-reservoirs": "Dépanneurs et stations-service - Réservoir de carburant"
       },
       "measure": {
         "dialog": {

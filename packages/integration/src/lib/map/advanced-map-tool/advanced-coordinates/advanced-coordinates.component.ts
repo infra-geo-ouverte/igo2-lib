@@ -162,7 +162,7 @@ export class AdvancedCoordinatesComponent implements OnInit, OnDestroy {
 
   setScaleValue(map: IgoMap) {
     this.formattedScale$.next(
-      ': ~ 1 / ' + formatScale(map.viewController.getScale())
+      ' ~ 1 / ' + formatScale(map.viewController.getScale())
     );
   }
   /**
