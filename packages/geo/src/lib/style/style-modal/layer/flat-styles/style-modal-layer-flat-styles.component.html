@@ -1,0 +1,34 @@
+@if (isOlFlatStyleLike()) {
+  <div class="igo-form">
+    @switch (editorGeometry) {
+      @case ('point') {
+        <igo-style-modal-layer-point [formGroup]="form" />
+      }
+      @case ('line') {
+        <igo-style-modal-layer-line [formGroup]="form" />
+      }
+      @case ('polygon') {
+        <igo-style-modal-layer-polygon [formGroup]="form" />
+      }
+    }
+    <div class="color-picker" [formGroup]="form">
+      <span>
+        <mat-icon>match_word</mat-icon>
+        {{ 'igo.geo.style.label' | translate }}
+      </span>
+      <mat-form-field>
+        <mat-select formControlName="field">
+          <mat-option [value]="null"></mat-option>
+          @for (
+            featuresProperty of featuresProperties | keyvalue;
+            track featuresProperty.key
+          ) {
+            <mat-option [value]="featuresProperty.key">
+              {{ featuresProperty.key }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+}
