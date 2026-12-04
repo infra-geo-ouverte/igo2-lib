@@ -31,24 +31,6 @@
     }
   }
 
-  .map-empty {
-    text-align: justify;
-  }
-
-  .search-tool,
-  .catalog-tool,
-  .context-tool {
-    cursor: pointer;
-  }
-
-  mat-list mat-list-item h4 {
-    font-weight: bold;
-  }
-
-  mat-list-item ::ng-deep .mdc-list-item__primary-text {
-    font-size: smaller;
-  }
-
   .advanced-tool-line {
     height: 2px;
     background-color: gray;

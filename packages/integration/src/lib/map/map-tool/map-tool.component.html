@@ -14,6 +14,12 @@
         <igo-track-feature-button [trackFeature]="true" [layer]="layer" />
         <igo-metadata-button [layer]="layer" />
       </ng-template>
+
+      <ng-container ngProjectAs="[emptyList]">
+        <igo-map-empty-actions
+          [layerAdditionAllowed]="layerAdditionAllowed()"
+        />
+      </ng-container>
     </igo-layer-viewer>
   </mat-tab>
 
