@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
@@ -33,6 +33,8 @@ import { AdvancedSwipeComponent } from './advanced-swipe/advanced-swipe.componen
 })
 export class AdvancedMapToolComponent {
   mapState = inject(MapState);
+
+  readonly showGeolocation = input(true);
 
   get tracking$() {
     return this.mapState.map.geolocationController?.tracking$;
