@@ -156,9 +156,9 @@
           "copyTitle": "Coordonnées du centre",
           "center": "Afficher le centre de la carte",
           "coordSystem": "Système de coordonnées",
-          "zoom": "Niveau de zoom courant: ",
-          "scale": "Échelle cartographique: ",
-          "resolution": "Résolution cartographique: "
+          "zoom": "Zoom: ",
+          "scale": "Échelle: ",
+          "resolution": "Résolution: "
         }
       }
     }
