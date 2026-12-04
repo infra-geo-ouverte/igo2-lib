@@ -1,5 +1,11 @@
 @use '../../../../../core/src/style/partial/media';
 
+::ng-deep
+  .operator-selection-panel
+  .mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) {
+  background-color: var(--mat-sys-secondary-container);
+}
+
 :host {
   width: 100%;
   padding: 5px 10px;
