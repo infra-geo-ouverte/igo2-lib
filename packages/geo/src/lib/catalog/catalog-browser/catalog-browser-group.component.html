@@ -2,12 +2,12 @@
   <mat-icon
     matListItemIcon
     igoCollapse
-    class="igo-chevron catalog-browser-group-carret"
+    class="catalog-browser-group-carret"
     [target]="items"
     [collapsed]="collapsed()"
     (toggle)="onToggleCollapsed($event)"
   >
-    expand_less
+    {{ collapsed() ? 'keyboard_arrow_right' : 'keyboard_arrow_down' }}
   </mat-icon>
 
   <span
