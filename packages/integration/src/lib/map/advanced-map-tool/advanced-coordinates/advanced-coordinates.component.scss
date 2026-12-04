@@ -51,4 +51,17 @@ textarea {
       }
     }
   }
+
+  &__map-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 2px;
+
+    .igo-zoom {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1;
+    }
+  }
 }
