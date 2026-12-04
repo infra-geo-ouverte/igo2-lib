@@ -34,6 +34,7 @@ import {
 } from '../../import-export/import-export.state';
 import { ToolState } from '../../tool/tool.state';
 import { WorkspaceButtonComponent } from '../../workspace/workspace-button/workspace-button.component';
+import { MapEmptyActionsComponent } from '../map-empty-actions/map-empty-actions.component';
 import { MapState } from './../map.state';
 
 /**
@@ -59,6 +60,7 @@ import { MapState } from './../map.state';
     MetadataButtonComponent,
     LayerViewerComponent,
     ContextListComponent,
+    MapEmptyActionsComponent,
     IgoLanguageModule
   ]
 })
@@ -81,6 +83,8 @@ export class MapToolComponent implements OnInit {
   readonly ogcButton = input(true);
 
   readonly timeButton = input(true);
+
+  readonly layerAdditionAllowed = input(true);
 
   readonly layerListControls = input<LayerListControlsOptions>({});
 

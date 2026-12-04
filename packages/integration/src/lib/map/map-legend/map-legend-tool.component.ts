@@ -1,14 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import {
-  ChangeDetectorRef,
-  Component,
-  OnDestroy,
-  OnInit,
-  inject,
-  input
-} from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
+import { Component, OnDestroy, OnInit, inject, input } from '@angular/core';
 
 import { ToolComponent } from '@igo2/common/tool';
 import { IgoLanguageModule } from '@igo2/core/language';
@@ -18,9 +9,7 @@ import {
   LayerLegendListBindingDirective,
   LayerLegendListComponent,
   LayerListControlsOptions,
-  SearchSourceService,
-  isBaseLayer,
-  sourceCanSearch
+  isBaseLayer
 } from '@igo2/geo';
 
 import {
@@ -32,7 +21,8 @@ import {
 } from 'rxjs';
 import { debounceTime, map } from 'rxjs/operators';
 
-import { ToolState } from './../../tool/tool.state';
+import { MapEmptyActionsComponent } from '../map-empty-actions/map-empty-actions.component';
+import { createMapEmptyStateDelay } from '../map-empty-actions/map-empty-actions.utils';
 import { MapState } from './../map.state';
 
 @ToolComponent({
@@ -47,19 +37,15 @@ import { MapState } from './../map.state';
   imports: [
     LayerLegendListComponent,
     LayerLegendListBindingDirective,
-    MatListModule,
-    MatIconModule,
+    MapEmptyActionsComponent,
     AsyncPipe,
     IgoLanguageModule
   ]
 })
 export class MapLegendToolComponent implements OnInit, OnDestroy {
   private mapState = inject(MapState);
-  private toolState = inject(ToolState);
-  private searchSourceService = inject(SearchSourceService);
-  private cdRef = inject(ChangeDetectorRef);
 
-  public delayedShowEmptyMapContent = false;
+  readonly delayedShowEmptyMapContent = createMapEmptyStateDelay(250);
 
   layers$ = new BehaviorSubject<AnyLayer[]>([]);
   showAllLegendsValue$ = new BehaviorSubject(false);
@@ -98,24 +84,6 @@ export class MapLegendToolComponent implements OnInit, OnDestroy {
     return this.layerListControls().excludeBaseLayers || false;
   }
 
-  get searchToolInToolbar(): boolean {
-    return (
-      this.toolState.toolbox.getToolbar().indexOf('searchResults') !== -1 &&
-      this.searchSourceService
-        .getSources()
-        .filter(sourceCanSearch)
-        .filter((s) => s.available && s.getType() === 'Layer').length > 0
-    );
-  }
-
-  get catalogToolInToolbar(): boolean {
-    return this.toolState.toolbox.getToolbar().indexOf('catalog') !== -1;
-  }
-
-  get contextToolInToolbar(): boolean {
-    return this.toolState.toolbox.getToolbar().indexOf('contextManager') !== -1;
-  }
-
   ngOnInit(): void {
     this.resolution$$ = combineLatest([
       this.map.layerController.all$,
@@ -141,12 +109,6 @@ export class MapLegendToolComponent implements OnInit, OnDestroy {
     } else {
       this.showAllLegendsValue$.next(false);
     }
-
-    // prevent message to be shown too quickly. Waiting for layers
-    setTimeout(() => {
-      this.delayedShowEmptyMapContent = true;
-      this.cdRef.detectChanges();
-    }, 250);
   }
 
   onShowAllLegends(event: boolean) {
@@ -178,17 +140,5 @@ export class MapLegendToolComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.resolution$$?.unsubscribe();
     this.visibleOrInRangeLayers$$?.unsubscribe();
-  }
-
-  searchEmit() {
-    this.toolState.toolbox.activateTool('searchResults');
-  }
-
-  catalogEmit() {
-    this.toolState.toolbox.activateTool('catalog');
-  }
-
-  contextEmit() {
-    this.toolState.toolbox.activateTool('contextManager');
   }
 }

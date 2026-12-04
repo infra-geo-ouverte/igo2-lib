@@ -1,0 +1,33 @@
+:host {
+  .map-empty {
+    margin: 10px;
+    text-align: justify;
+  }
+
+  button[mat-list-item] {
+    border: none;
+    cursor: pointer;
+    margin: 0 10px;
+    width: calc(100% - 20px);
+    position: relative;
+
+    mat-icon[matListItemIcon] {
+      left: 16px;
+      margin: 0;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 1;
+    }
+
+    span[matListItemTitle] {
+      left: 48px;
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: smaller;
+      text-align: left;
+    }
+  }
+}

@@ -6,12 +6,9 @@ import {
   inject,
   input
 } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
 
 import { ToolComponent } from '@igo2/common/tool';
 import { ConfigService } from '@igo2/core/config';
-import { IgoLanguageModule } from '@igo2/core/language';
 import { Media, MediaService } from '@igo2/core/media';
 import {
   AnyLayer,
@@ -25,10 +22,8 @@ import {
   LayerViewerOptions,
   MetadataButtonComponent,
   OgcFilterButtonComponent,
-  SearchSourceService,
   TimeFilterButtonComponent,
-  TrackFeatureButtonComponent,
-  sourceCanSearch
+  TrackFeatureButtonComponent
 } from '@igo2/geo';
 
 import { Observable } from 'rxjs';
@@ -38,6 +33,8 @@ import {
   ImportExportState
 } from '../../import-export/import-export.state';
 import { WorkspaceButtonComponent } from '../../workspace';
+import { MapEmptyActionsComponent } from '../map-empty-actions/map-empty-actions.component';
+import { createMapEmptyStateDelay } from '../map-empty-actions/map-empty-actions.utils';
 import { ToolState } from './../../tool/tool.state';
 import { MapState } from './../map.state';
 
@@ -58,23 +55,20 @@ import { MapState } from './../map.state';
     TimeFilterButtonComponent,
     TrackFeatureButtonComponent,
     MetadataButtonComponent,
-    MatListModule,
-    MatIconModule,
-    AsyncPipe,
-    IgoLanguageModule
+    MapEmptyActionsComponent,
+    AsyncPipe
   ]
 })
 export class MapDetailsToolComponent implements OnInit {
   private mapState = inject(MapState);
   private toolState = inject(ToolState);
-  private searchSourceService = inject(SearchSourceService);
   private importExportState = inject(ImportExportState);
   private configService = inject(ConfigService);
   mediaService = inject(MediaService);
   private cdr = inject(ChangeDetectorRef);
 
   isDesktop = false;
-  public delayedShowEmptyMapContent = false;
+  readonly delayedShowEmptyMapContent = createMapEmptyStateDelay(250);
 
   readonly toggleLegendOnVisibilityChange = input(false);
 
@@ -139,48 +133,12 @@ export class MapDetailsToolComponent implements OnInit {
     return filterSortOptions;
   }
 
-  get searchToolInToolbar(): boolean {
-    return (
-      this.toolState.toolbox.getToolbar().indexOf('searchResults') !== -1 &&
-      this.searchSourceService
-        .getSources()
-        .filter(sourceCanSearch)
-        .filter((s) => s.available && s.getType() === 'Layer').length > 0
-    );
-  }
-
-  get catalogToolInToolbar(): boolean {
-    return this.toolState.toolbox.getToolbar().indexOf('catalog') !== -1;
-  }
-
-  get contextToolInToolbar(): boolean {
-    return this.toolState.toolbox.getToolbar().indexOf('contextManager') !== -1;
-  }
-
   constructor() {
     this._layerViewerOptions = this.configService.getConfig('layer');
   }
 
   ngOnInit(): void {
     this.handleMedia();
-
-    // prevent message to be shown too quickly. Waiting for layers
-    setTimeout(() => {
-      this.delayedShowEmptyMapContent = true;
-      this.cdr.detectChanges();
-    }, 250);
-  }
-
-  searchEmit() {
-    this.toolState.toolbox.activateTool('searchResults');
-  }
-
-  catalogEmit() {
-    this.toolState.toolbox.activateTool('catalog');
-  }
-
-  contextEmit() {
-    this.toolState.toolbox.activateTool('contextManager');
   }
 
   activateExport(layer: Layer) {
