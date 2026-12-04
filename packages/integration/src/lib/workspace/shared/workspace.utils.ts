@@ -176,7 +176,7 @@ export function getWorkspaceActions(
       tooltip: languageService.translate.instant(
         'igo.integration.workspace.maximizeTooltip'
       ),
-      icon: 'resize',
+      icon: 'open_in_full',
       display: () => {
         return maximize$.pipe(map((v) => !v && !mediaService.isMobile()));
       },
@@ -194,7 +194,7 @@ export function getWorkspaceActions(
       tooltip: languageService.translate.instant(
         'igo.integration.workspace.standardExtentTooltip'
       ),
-      icon: 'resize',
+      icon: 'close_fullscreen',
       display: () => {
         return maximize$.pipe(map((v) => v && !mediaService.isMobile()));
       },

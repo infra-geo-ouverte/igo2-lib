@@ -172,6 +172,7 @@ export class CatalogBrowserGroupComponent implements OnInit, OnDestroy {
    * @internal
    */
   onToggleCollapsed(collapsed: boolean) {
+    this.collapsed.set(collapsed);
     this.evaluateDisabled(collapsed);
   }
 
