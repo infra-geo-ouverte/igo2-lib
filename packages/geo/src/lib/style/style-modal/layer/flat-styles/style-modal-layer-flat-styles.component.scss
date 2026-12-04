@@ -1,0 +1,20 @@
+.igo-form {
+  padding: 10px;
+}
+
+.color-picker {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  span {
+    display: flex;
+    align-items: center;
+
+    mat-icon {
+      margin-right: 8px;
+    }
+  }
+}
