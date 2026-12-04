@@ -1,5 +1,6 @@
 import { EntityState } from '@igo2/common/entity';
 
+import type { LayerGroup } from '../../layer/shared/layers/layer-group';
 import { TooltipType } from '../../layer/shared/layers/layer.interface';
 import { QueryFormat } from '../../query/shared/query.enums';
 import { MetadataLayerOptions } from './../../metadata/shared/metadata.interface';
@@ -78,6 +79,7 @@ export interface CatalogItemGroup extends CatalogItem {
 
 export interface CatalogItemState extends EntityState {
   added?: boolean;
+  mapLayerGroup?: LayerGroup;
 }
 
 export interface CatalogServiceOptions {
