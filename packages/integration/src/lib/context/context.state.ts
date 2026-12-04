@@ -33,6 +33,12 @@ export class ContextState {
         this.updateTools(context);
       }
     });
+    this.contextService.contexts$.subscribe(() => {
+      const context = this.context$.value;
+      if (context) {
+        this.updateTools(context);
+      }
+    });
   }
 
   /**
@@ -50,6 +56,7 @@ export class ContextState {
    */
   private updateTools(context: DetailedContext) {
     const toolbox = this.toolState.toolbox;
+    const contextTitle = this.getContextTitle(context);
 
     const tools: Tool[] = [];
     const contextTools = context.tools || [];
@@ -68,6 +75,9 @@ export class ContextState {
       const tool = Object.assign({}, baseTool, contextToolFormated, {
         options
       });
+      if (tool.name === 'mapTools' && contextTitle) {
+        tool.title = contextTitle;
+      }
       tools.push(tool);
     });
 
@@ -88,6 +98,21 @@ export class ContextState {
     // injecting the ToolState or without being completely refactored
     this.contextService.setTools([...tools]);
     this.contextService.setToolbar(context.toolbar || []);
+  }
+
+  private getContextTitle(context: DetailedContext): string | undefined {
+    const contexts = this.contextService.contexts$.value;
+    const listedContext = [
+      ...contexts.ours,
+      ...(contexts.shared || []),
+      ...(contexts.public || [])
+    ].find(
+      (candidate) =>
+        (context.uri && candidate.uri === context.uri) ||
+        (context.id !== undefined && candidate.id === context.id)
+    );
+
+    return context.title || listedContext?.title;
   }
 
   /**
