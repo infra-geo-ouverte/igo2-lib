@@ -9,7 +9,6 @@ import {
 } from '@igo2/common/entity';
 import { Workspace } from '@igo2/common/workspace';
 import { StorageScope, StorageService } from '@igo2/core/storage';
-import { ObjectUtils } from '@igo2/utils';
 
 import olFeature from 'ol/Feature';
 import type { default as OlGeometry } from 'ol/geom/Geometry';
@@ -109,19 +108,17 @@ export function addOrRemoveLayer(
   layerName: string,
   layerService: LayerService
 ) {
-  const potentialLayerOptions =
-    ObjectUtils.removeUndefined<AnyLayerItemOptions>({
-      sourceOptions: {
-        type,
-        url,
-        optionsFromCapabilities: true,
-        optionsFromApi: true,
-        params: {
-          LAYERS: type === 'wms' ? layerName : undefined,
-          LAYER: type === 'wms' ? undefined : layerName
-        }
+  const potentialLayerOptions: AnyLayerItemOptions = {
+    sourceOptions: {
+      type,
+      url,
+      optionsFromCapabilities: true,
+      optionsFromApi: true,
+      params: {
+        [type === 'wms' ? 'LAYERS' : 'LAYER']: layerName
       }
-    });
+    }
+  };
   const layerId = generateIdFromSourceOptions(
     potentialLayerOptions.sourceOptions!
   );
