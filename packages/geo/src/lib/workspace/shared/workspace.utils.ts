@@ -9,7 +9,6 @@ import {
 } from '@igo2/common/entity';
 import { Workspace } from '@igo2/common/workspace';
 import { StorageScope, StorageService } from '@igo2/core/storage';
-import { ObjectUtils } from '@igo2/utils';
 
 import olFeature from 'ol/Feature';
 import type { default as OlGeometry } from 'ol/geom/Geometry';
@@ -18,6 +17,7 @@ import { Observable } from 'rxjs';
 import { map, skipWhile, take } from 'rxjs/operators';
 
 import {
+  DataSourceType,
   RelationOptions,
   SourceFieldsOptionsParams
 } from '../../datasource/shared/datasources/datasource.interface';
@@ -104,24 +104,27 @@ export function addOrRemoveLayer(
   action: 'add' | 'remove',
   map: IgoMap,
   url: string,
-  type: string,
+  type: DataSourceType,
   layerName: string,
   layerService: LayerService
 ) {
-  const so = ObjectUtils.removeUndefined<AnyLayerItemOptions>({
+  const potentialLayerOptions: AnyLayerItemOptions = {
     sourceOptions: {
-      type: type as any,
+      type,
       url,
       optionsFromCapabilities: true,
       optionsFromApi: true,
       params: {
-        LAYERS: type === 'wms' ? layerName : undefined,
-        LAYER: type === 'wms' ? undefined : layerName
+        [type === 'wms' ? 'LAYERS' : 'LAYER']: layerName
       }
     }
-  });
+  };
+  const layerId = generateIdFromSourceOptions(
+    potentialLayerOptions.sourceOptions!
+  );
   if (action === 'add') {
-    layerService.createAsyncLayer(so).subscribe((layer) => {
+    potentialLayerOptions.id = layerId;
+    layerService.createAsyncLayer(potentialLayerOptions).subscribe((layer) => {
       if (!layer) {
         return;
       }
@@ -129,8 +132,7 @@ export function addOrRemoveLayer(
       map.layerController.add(layer);
     });
   } else if (action === 'remove') {
-    const addedLayerId = generateIdFromSourceOptions(so.sourceOptions!);
-    const toRemove = map.layerController.all.find((l) => l.id === addedLayerId);
+    const toRemove = map.layerController.all.find((l) => l.id === layerId);
     if (toRemove) map.layerController.remove(toRemove);
   }
 }
@@ -145,8 +147,8 @@ export function getGeoServiceAction(
       title: '',
       tooltip: '',
       renderer: EntityTableColumnRenderer.ButtonGroup,
-      valueAccessor: (entity: Feature, record: EntityRecord<Feature>) => {
-        const geoServiceProperties = record.state.geoService;
+      valueAccessor: (entity: Feature, entityRecord: EntityRecord<Feature>) => {
+        const geoServiceProperties = entityRecord.state.geoService;
         if (
           geoServiceProperties &&
           geoServiceProperties.haveGeoServiceProperties &&
@@ -158,13 +160,13 @@ export function getGeoServiceAction(
               {
                 icon: 'delete',
                 color: 'warn',
-                click: (record) => {
+                click: () => {
                   addOrRemoveLayer(
                     'remove',
                     workspace.map,
-                    record.state.geoService.url,
-                    record.state.geoService.type,
-                    record.state.geoService.layerName,
+                    geoServiceProperties.url,
+                    geoServiceProperties.type,
+                    geoServiceProperties.layerName,
                     layerService
                   );
                   geoServiceProperties.added = false;
@@ -176,13 +178,13 @@ export function getGeoServiceAction(
               {
                 icon: 'add',
                 color: 'primary',
-                click: (record) => {
+                click: () => {
                   addOrRemoveLayer(
                     'add',
                     workspace.map,
-                    record.state.geoService.url,
-                    record.state.geoService.type,
-                    record.state.geoService.layerName,
+                    geoServiceProperties.url,
+                    geoServiceProperties.type,
+                    geoServiceProperties.layerName,
                     layerService
                   );
                   geoServiceProperties.added = true;
