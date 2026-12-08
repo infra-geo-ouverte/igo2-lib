@@ -3,8 +3,9 @@ import { InjectionToken, Provider } from '@angular/core';
 import { BaseUser } from '@igo2/core/user';
 
 export interface MatomoAnalyticsOptions {
-  url?: string;
-  id?: string;
+  siteId?: string;
+  scriptUrl?: string;
+  trackerUrl?: string;
 }
 
 export interface UmamiAnalyticsOptions {

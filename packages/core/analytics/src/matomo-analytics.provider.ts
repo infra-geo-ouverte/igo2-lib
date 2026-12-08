@@ -46,7 +46,9 @@ export function withMatomo(options?: MatomoAnalyticsOptions): AnalyticsFeature {
 class MatomoAnalyticsAdapter implements AnalyticsAdapter {
   private readonly document = inject(DOCUMENT);
   private readonly options = inject(MATOMO_OPTIONS);
-  private readonly enabled = Boolean(this.options.url && this.options.id);
+  private readonly enabled = Boolean(
+    this.options.siteId && this.options.scriptUrl && this.options.trackerUrl
+  );
 
   constructor() {
     if (this.enabled) {
@@ -94,18 +96,18 @@ class MatomoAnalyticsAdapter implements AnalyticsAdapter {
   }
 
   private initialize(): void {
-    const { url: configuredUrl, id } = this.options;
-    if (!configuredUrl || !id) {
+    const { siteId, scriptUrl, trackerUrl } = this.options;
+    if (!siteId || !scriptUrl || !trackerUrl) {
       return;
     }
-    const url = configuredUrl;
+
     const queue = this.paq;
     if (!queue) {
       return;
     }
 
-    queue.push(['setTrackerUrl', `${url}`]);
-    queue.push(['setSiteId', id]);
+    queue.push(['setTrackerUrl', trackerUrl]);
+    queue.push(['setSiteId', siteId]);
     queue.push([
       'setSecureCookie',
       this.document.location?.protocol === 'https:'
@@ -115,7 +117,7 @@ class MatomoAnalyticsAdapter implements AnalyticsAdapter {
     script.type = 'text/javascript';
     script.async = true;
     script.defer = true;
-    script.src = `${url}`;
+    script.src = scriptUrl;
     const firstScript = this.document.getElementsByTagName('script').item(0);
     if (firstScript?.parentNode) {
       firstScript.parentNode.insertBefore(script, firstScript);
