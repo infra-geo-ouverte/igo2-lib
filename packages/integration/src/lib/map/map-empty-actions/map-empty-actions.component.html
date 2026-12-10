@@ -1,19 +1,19 @@
 @let actions = availableActions();
-<mat-list>
+<p class="map-empty">
+  {{ 'igo.integration.mapEmptyActions.empty' | translate }}
+</p>
+@if (actions.length) {
   <p class="map-empty">
-    {{ 'igo.integration.mapEmptyActions.empty' | translate }}
+    {{ 'igo.integration.mapEmptyActions.customize' | translate }}
   </p>
-  @if (actions.length) {
-    <p class="map-empty">
-      {{ 'igo.integration.mapEmptyActions.customize' | translate }}
-    </p>
+  <mat-action-list>
     @for (action of actions; track action.id) {
-      <button mat-list-item (click)="activateAction(action.id)">
+      <button mat-list-item type="button" (click)="activateAction(action.id)">
         <mat-icon matListItemIcon aria-hidden="true">{{
           action.icon
         }}</mat-icon>
         <span matListItemTitle>{{ action.labelKey | translate }}</span>
       </button>
     }
-  }
-</mat-list>
+  </mat-action-list>
+}
