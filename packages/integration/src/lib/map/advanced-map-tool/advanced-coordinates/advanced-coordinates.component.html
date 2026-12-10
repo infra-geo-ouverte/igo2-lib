@@ -115,23 +115,27 @@
     </div>
   </form>
 
-  <p class="igo-zoom">
-    {{
-      'igo.integration.advanced-map-tool.advanced-coordinates.zoom' | translate
-    }}
-    {{ map.viewController.getZoom() }}
-  </p>
-  <p class="igo-zoom">
-    {{
-      'igo.integration.advanced-map-tool.advanced-coordinates.scale' | translate
-    }}
-    {{ formattedScale$ | async }}
-  </p>
-  <p class="igo-zoom">
-    {{
-      'igo.integration.advanced-map-tool.advanced-coordinates.resolution'
-        | translate
-    }}
-    {{ map.viewController.getResolution() | number: '1.0-0' }}
-  </p>
+  <dl class="advanced-coordinates__view-info">
+    <dt>
+      {{
+        'igo.integration.advanced-map-tool.advanced-coordinates.zoom'
+          | translate
+      }}
+    </dt>
+    <dd>{{ map.viewController.getZoom() }}</dd>
+    <dt>
+      {{
+        'igo.integration.advanced-map-tool.advanced-coordinates.scale'
+          | translate
+      }}
+    </dt>
+    <dd>{{ formattedScale$ | async }}</dd>
+    <dt>
+      {{
+        'igo.integration.advanced-map-tool.advanced-coordinates.resolution'
+          | translate
+      }}
+    </dt>
+    <dd>{{ map.viewController.getResolution() | number: '1.0-0' }}</dd>
+  </dl>
 </div>

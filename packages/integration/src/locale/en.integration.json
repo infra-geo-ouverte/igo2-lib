@@ -155,9 +155,9 @@
           "copyTitle": "Coordinates of center",
           "center": "Display map center",
           "coordSystem": "Systeme of coordinates",
-          "zoom": "Current zoom level: ",
-          "scale": "Current scale: ",
-          "resolution": "Current resolution: "
+          "zoom": "Zoom: ",
+          "scale": "Scale: ",
+          "resolution": "Resolution: "
         }
       }
     }

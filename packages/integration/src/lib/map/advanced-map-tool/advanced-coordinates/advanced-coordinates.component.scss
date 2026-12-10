@@ -51,4 +51,19 @@ textarea {
       }
     }
   }
+
+  &__view-info {
+    display: grid;
+    grid-template-columns: max-content max-content;
+    column-gap: 4px;
+    row-gap: 4px;
+    margin: 4px 0 0;
+    font-size: var(--mat-sys-body-medium-size, 12px);
+    line-height: var(--mat-sys-body-medium-line-height, 16px);
+
+    dt,
+    dd {
+      margin: 0;
+    }
+  }
 }
