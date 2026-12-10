@@ -5,12 +5,9 @@
 
   .fields-container {
     display: grid;
-    grid-template-columns: minmax(0, 200px) 84px;
+    grid-template-columns: minmax(0, 1fr) 84px;
     align-items: center;
     gap: 12px;
-    width: 100%;
-    max-width: 296px;
-    margin-inline: auto;
   }
 
   .readOnly-Input {
@@ -23,8 +20,6 @@
   }
 
   .unit-field {
-    width: 84px;
-
     ::ng-deep {
       .mat-mdc-form-field-infix {
         width: fit-content;
@@ -36,9 +31,6 @@
     }
   }
 
-  .mat-mdc-form-field {
-    position: sticky !important;
-  }
   .coordinatesInputView {
     top: 5em !important;
   }
