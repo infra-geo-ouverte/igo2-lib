@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 
@@ -45,7 +45,7 @@ export class MapEmptyActionsComponent {
 
   readonly layerAdditionAllowed = input(true);
 
-  get availableActions(): readonly MapEmptyAction[] {
+  readonly availableActions = computed<readonly MapEmptyAction[]>(() => {
     if (!this.layerAdditionAllowed()) {
       return [];
     }
@@ -53,13 +53,14 @@ export class MapEmptyActionsComponent {
     const toolbar = this.toolState.toolbox.getToolbar();
     const actions: MapEmptyAction[] = [];
 
-    if (
+    const hasSearchResults =
       toolbar.indexOf('searchResults') !== -1 &&
       this.searchSourceService
         .getSources()
         .filter(sourceCanSearch)
-        .some((source) => source.available && source.getType() === 'Layer')
-    ) {
+        .some((source) => source.available && source.getType() === 'Layer');
+
+    if (hasSearchResults) {
       actions.push(MAP_EMPTY_ACTIONS.searchResults);
     }
     if (toolbar.indexOf('catalog') !== -1) {
@@ -70,7 +71,7 @@ export class MapEmptyActionsComponent {
     }
 
     return actions;
-  }
+  });
 
   activateAction(action: MapEmptyActionId): void {
     this.toolState.toolbox.activateTool(action);

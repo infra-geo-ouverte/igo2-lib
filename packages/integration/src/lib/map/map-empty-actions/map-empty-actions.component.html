@@ -1,4 +1,4 @@
-@let actions = availableActions;
+@let actions = availableActions();
 <mat-list>
   <p class="map-empty">
     {{ 'igo.integration.mapEmptyActions.empty' | translate }}
@@ -7,11 +7,13 @@
     <p class="map-empty">
       {{ 'igo.integration.mapEmptyActions.customize' | translate }}
     </p>
-  }
-  @for (action of actions; track action.id) {
-    <button mat-list-item (click)="activateAction(action.id)">
-      <mat-icon matListItemIcon aria-hidden="true">{{ action.icon }}</mat-icon>
-      <span matListItemTitle>{{ action.labelKey | translate }}</span>
-    </button>
+    @for (action of actions; track action.id) {
+      <button mat-list-item (click)="activateAction(action.id)">
+        <mat-icon matListItemIcon aria-hidden="true">{{
+          action.icon
+        }}</mat-icon>
+        <span matListItemTitle>{{ action.labelKey | translate }}</span>
+      </button>
+    }
   }
 </mat-list>
