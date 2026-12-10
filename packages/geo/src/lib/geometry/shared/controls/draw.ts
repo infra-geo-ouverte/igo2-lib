@@ -1,8 +1,10 @@
 import OlMap from 'ol/Map';
+import type OlMapBrowserEvent from 'ol/MapBrowserEvent';
 import { unByKey } from 'ol/Observable';
 import { EventsKey } from 'ol/events';
 import BasicEvent from 'ol/events/Event';
 import { doubleClick } from 'ol/events/condition';
+import { primaryAction } from 'ol/events/condition';
 import type { Type } from 'ol/geom/Geometry';
 import type { default as OlGeometry } from 'ol/geom/Geometry';
 import OlDraw from 'ol/interaction/Draw';
@@ -17,6 +19,8 @@ import { StyleLike as OlStyleLike } from 'ol/style/Style';
 import { BehaviorSubject, Subject, Subscription, fromEvent } from 'rxjs';
 
 import { getMousePositionFromOlGeometryEvent } from '../geometry.utils';
+
+const isPrimaryAction = (event: OlMapBrowserEvent) => primaryAction(event);
 
 export interface DrawControlOptions {
   geometryType: Type | string;
@@ -217,6 +221,7 @@ export class DrawControl {
         olDrawInteraction = new OlDraw({
           type: this.olGeometryType as Type,
           source: this.getSource(),
+          condition: isPrimaryAction,
           stopClick: true,
           style: this.olInteractionStyle,
           maxPoints: this.options.maxPoints,
@@ -227,6 +232,7 @@ export class DrawControl {
         olDrawInteraction = new OlDraw({
           type: 'Point',
           source: this.getSource(),
+          condition: isPrimaryAction,
           stopClick: true,
           style: this.olInteractionStyle,
           maxPoints: this.options.maxPoints,
@@ -239,20 +245,24 @@ export class DrawControl {
         olDrawInteraction = new OlDraw({
           type: 'Circle',
           source: this.getSource(),
+          condition: isPrimaryAction,
           style:
             typeof this.olInteractionStyle === 'function'
               ? undefined
               : this.olInteractionStyle,
           maxPoints: this.options.maxPoints,
-          freehand: true
+          freehand: true,
+          freehandCondition: isPrimaryAction
         });
       } else {
         olDrawInteraction = new OlDraw({
           type: this.olGeometryType as Type,
           source: this.getSource(),
+          condition: isPrimaryAction,
           style: this.olInteractionStyle,
           maxPoints: this.options.maxPoints,
-          freehand: true
+          freehand: true,
+          freehandCondition: isPrimaryAction
         });
       }
     }
