@@ -5,7 +5,7 @@
 
   .fields-container {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 84px;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     gap: 12px;
   }
