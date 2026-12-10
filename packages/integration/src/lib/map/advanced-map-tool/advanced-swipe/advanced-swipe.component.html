@@ -34,41 +34,5 @@
     </form>
   </div>
 } @else {
-  <mat-list>
-    <p class="map-empty">
-      {{ 'igo.integration.advanced-map-tool.advanced-swipe.empty' | translate }}
-    </p>
-    <p class="map-empty">
-      {{
-        'igo.integration.advanced-map-tool.advanced-swipe.customize' | translate
-      }}
-    </p>
-    <mat-list-item>
-      <mat-icon matListItemIcon>search</mat-icon>
-      <span matListItemTitle class="search-tool" (click)="searchEmit()">
-        {{
-          'igo.integration.advanced-map-tool.advanced-swipe.search-tool'
-            | translate
-        }}
-      </span>
-    </mat-list-item>
-    <mat-list-item>
-      <mat-icon matListItemIcon>library_add</mat-icon>
-      <span matListItemTitle class="catalog-tool" (click)="catalogEmit()">
-        {{
-          'igo.integration.advanced-map-tool.advanced-swipe.catalog-tool'
-            | translate
-        }}
-      </span>
-    </mat-list-item>
-    <mat-list-item>
-      <mat-icon matListItemIcon>star</mat-icon>
-      <span matListItemTitle class="context-tool" (click)="contextEmit()">
-        {{
-          'igo.integration.advanced-map-tool.advanced-swipe.context-tool'
-            | translate
-        }}
-      </span>
-    </mat-list-item>
-  </mat-list>
+  <igo-map-empty-actions [layerAdditionAllowed]="layerAdditionAllowed()" />
 }

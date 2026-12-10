@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, input } from '@angular/core';
 import {
   FormsModule,
   ReactiveFormsModule,
@@ -9,8 +9,6 @@ import {
 import { MatOption, MatOptionModule } from '@angular/material/core';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
@@ -18,7 +16,7 @@ import { DetailedContext } from '@igo2/context';
 import { IgoLanguageModule } from '@igo2/core/language';
 import { AnyLayer, IgoMap, Layer, VectorLayer, isLayerItem } from '@igo2/geo';
 
-import { ToolState } from '../../../tool/tool.state';
+import { MapEmptyActionsComponent } from '../../map-empty-actions/map-empty-actions.component';
 import { MapState } from '../../map.state';
 
 @Component({
@@ -33,16 +31,15 @@ import { MapState } from '../../map.state';
     MatOptionModule,
     MatDividerModule,
     MatSlideToggleModule,
-    MatListModule,
-    MatIconModule,
+    MapEmptyActionsComponent,
     IgoLanguageModule
   ]
 })
 export class AdvancedSwipeComponent implements OnInit, OnDestroy {
   mapState = inject(MapState);
   private formBuilder = inject(UntypedFormBuilder);
-  private toolState = inject(ToolState);
 
+  readonly layerAdditionAllowed = input(true);
   public swipe = false;
   public layerList!: AnyLayer[];
   public userControlledLayerList: AnyLayer[] | undefined;
@@ -138,26 +135,5 @@ export class AdvancedSwipeComponent implements OnInit, OnDestroy {
     }
     this.startSwipe(false);
     this.startSwipe(true);
-  }
-
-  /**
-   * Open search tool
-   */
-  searchEmit() {
-    this.toolState.toolbox.activateTool('searchResults');
-  }
-
-  /**
-   * Open catalog
-   */
-  catalogEmit() {
-    this.toolState.toolbox.activateTool('catalog');
-  }
-
-  /**
-   * Open context manager
-   */
-  contextEmit() {
-    this.toolState.toolbox.activateTool('contextManager');
   }
 }

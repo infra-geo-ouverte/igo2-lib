@@ -9,8 +9,6 @@ import {
   input,
   viewChild
 } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
 import { MatTabChangeEvent, MatTabsModule } from '@angular/material/tabs';
 
 import { ToolComponent } from '@igo2/common/tool';
@@ -31,14 +29,12 @@ import {
   LayerViewerOptions,
   MetadataButtonComponent,
   OgcFilterButtonComponent,
-  SearchSourceService,
   StyleModalLayerButtonComponent,
   TimeFilterButtonComponent,
   TrackFeatureButtonComponent,
   VectorLayer,
   VectorTileLayer,
-  isOlFlatStyleLike,
-  sourceCanSearch
+  isOlFlatStyleLike
 } from '@igo2/geo';
 
 import { BehaviorSubject, Observable, Subscription, combineLatest } from 'rxjs';
@@ -51,6 +47,7 @@ import {
 import { ToolState } from '../../tool/tool.state';
 import { WorkspaceButtonComponent } from '../../workspace/workspace-button/workspace-button.component';
 import { LayerListToolState } from '../layer-list-tool.state';
+import { MapEmptyActionsComponent } from '../map-empty-actions/map-empty-actions.component';
 import { MapState } from '../map.state';
 
 /**
@@ -79,8 +76,7 @@ import { MapState } from '../map.state';
     WorkspaceButtonComponent,
     LayerLegendListComponent,
     LayerLegendListBindingDirective,
-    MatListModule,
-    MatIconModule,
+    MapEmptyActionsComponent,
     AsyncPipe,
     IgoLanguageModule
   ]
@@ -89,7 +85,6 @@ export class MapToolsComponent implements OnInit, OnDestroy {
   layerListToolState = inject(LayerListToolState);
   private toolState = inject(ToolState);
   mapState = inject(MapState);
-  private searchSourceService = inject(SearchSourceService);
   private importExportState = inject(ImportExportState);
   private configService = inject(ConfigService);
   mediaService = inject(MediaService);
@@ -183,24 +178,6 @@ export class MapToolsComponent implements OnInit, OnDestroy {
   }
 
   readonly tabGroup = viewChild('tabGroup');
-
-  get searchToolInToolbar(): boolean {
-    return (
-      this.toolState.toolbox.getToolbar().indexOf('searchResults') !== -1 &&
-      this.searchSourceService
-        .getSources()
-        .filter(sourceCanSearch)
-        .filter((s) => s.available && s.getType() === 'Layer').length > 0
-    );
-  }
-
-  get catalogToolInToolbar(): boolean {
-    return this.toolState.toolbox.getToolbar().indexOf('catalog') !== -1;
-  }
-
-  get contextToolInToolbar(): boolean {
-    return this.toolState.toolbox.getToolbar().indexOf('contextManager') !== -1;
-  }
 
   constructor() {
     this._layerViewerOptions = this.configService.getConfig('layer');
@@ -305,18 +282,6 @@ export class MapToolsComponent implements OnInit, OnDestroy {
 
   activateOgcFilter() {
     this.toolState.toolbox.activateTool('activeOgcFilter');
-  }
-
-  searchEmit() {
-    this.toolState.toolbox.activateTool('searchResults');
-  }
-
-  catalogEmit() {
-    this.toolState.toolbox.activateTool('catalog');
-  }
-
-  contextEmit() {
-    this.toolState.toolbox.activateTool('contextManager');
   }
 
   isTimeFilterButton(layer: AnyLayer): boolean {
