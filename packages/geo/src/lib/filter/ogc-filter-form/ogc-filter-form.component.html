@@ -121,7 +121,6 @@
     [floatLabel]="floatLabel() ?? 'auto'"
   >
     <mat-select
-      panelClass="operator-selection-panel"
       tooltip-position="below"
       matTooltipShowDelay="500"
       [matTooltip]="
@@ -139,6 +138,7 @@
         track operator
       ) {
         <mat-option
+          class="operator-selection-option"
           tooltip-position="above"
           matTooltipShowDelay="500"
           [value]="operator.key"
