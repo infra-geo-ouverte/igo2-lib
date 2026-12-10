@@ -6,6 +6,6 @@ export interface Version {
 }
 
 export const version: Version = {
-  lib: '21.1.0-next.5',
-  releaseDate: 1796916624851
+  lib: '21.1.0-next.6',
+  releaseDate: 1796919898173
 };
