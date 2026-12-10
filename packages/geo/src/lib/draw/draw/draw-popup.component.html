@@ -94,7 +94,7 @@
             >
               @for (unit of allLengthUnits; track unit) {
                 <mat-option [value]="unit">
-                  {{ getLengthUnitEnum(unit) }}
+                  {{ 'igo.geo.measure.' + getLengthUnitEnum(unit) | translate }}
                 </mat-option>
               }
             </mat-select>
@@ -122,7 +122,7 @@
             >
               @for (unit of allAreaUnits; track unit) {
                 <mat-option [value]="unit">
-                  {{ getAreaUnitEnum(unit) }}
+                  {{ 'igo.geo.measure.' + getAreaUnitEnum(unit) | translate }}
                 </mat-option>
               }
             </mat-select>
