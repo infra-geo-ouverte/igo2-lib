@@ -64,7 +64,6 @@
           <mat-form-field class="unit-field">
             <mat-select
               [value]="coordinatesMeasureUnit()"
-              panelWidth="120px"
               (selectionChange)="onChangeCoordinateUnit($event.value)"
             >
               @for (unit of allCoordinatesUnits; track unit) {
@@ -91,7 +90,6 @@
           <mat-form-field class="unit-field">
             <mat-select
               [value]="lengthMeasureUnit()"
-              panelWidth="120px"
               (selectionChange)="onChangeLengthUnit($event.value)"
             >
               @for (unit of allLengthUnits; track unit) {
@@ -120,7 +118,6 @@
           <mat-form-field class="unit-field">
             <mat-select
               [value]="areaMeasureUnit()"
-              panelWidth="120px"
               (selectionChange)="onChangeAreaUnit($event.value)"
             >
               @for (unit of allAreaUnits; track unit) {

@@ -5,9 +5,13 @@
 
   .fields-container {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.5fr);
+    grid-template-columns: auto 106px;
     align-items: center;
     gap: 12px;
+  }
+
+  .fields-container + .fields-container {
+    margin-top: 12px;
   }
 
   .readOnly-Input {
