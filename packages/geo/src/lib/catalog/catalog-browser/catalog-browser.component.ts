@@ -17,6 +17,7 @@ import { BehaviorSubject, first, zip } from 'rxjs';
 
 import { Layer, isLayerItem } from '../../layer';
 import { LayerService } from '../../layer/shared/layer.service';
+import { LayerGroup } from '../../layer/shared/layers/layer-group';
 import { IgoMap } from '../../map/shared/map';
 import {
   AddedChangeEmitter,
@@ -188,18 +189,9 @@ export class CatalogBrowserComponent implements OnInit, OnDestroy {
   ) {
     this.isAddingLayers.next(true);
     const layers$ = catalogLayers.map((layer) => {
-      if (
-        layer.options.sourceOptions &&
-        !layer.options.sourceOptions.optionsFromApi
-      ) {
-        layer.options.sourceOptions.optionsFromApi = true;
-      }
-      const catalog = this.catalog();
-      if (catalog?.profils?.length) {
-        layer.options.security = { profils: catalog.profils };
-      }
-      layer.options.id = layer.id;
-      return this.layerService.createAsyncLayer(layer.options);
+      return this.layerService.createAsyncLayer(
+        this.prepareCatalogLayerOptions(layer)
+      );
     });
     zip(...layers$).subscribe((layers) => {
       const validLayers = layers.filter((l): l is Layer => l !== undefined);
@@ -210,6 +202,21 @@ export class CatalogBrowserComponent implements OnInit, OnDestroy {
       this.map().layerController.add(...validLayers);
       this.isAddingLayers.next(false);
     });
+  }
+
+  private prepareCatalogLayerOptions(layer: CatalogItemLayer) {
+    if (
+      layer.options.sourceOptions &&
+      !layer.options.sourceOptions.optionsFromApi
+    ) {
+      layer.options.sourceOptions.optionsFromApi = true;
+    }
+    const catalog = this.catalog();
+    if (catalog?.profils?.length) {
+      layer.options.security = { profils: catalog.profils };
+    }
+    layer.options.id = layer.id;
+    return layer.options;
   }
 
   /**
@@ -288,7 +295,64 @@ export class CatalogBrowserComponent implements OnInit, OnDestroy {
     if (group.sortDirection !== undefined) {
       layers = this.sortCatalogItemsByTitle(layers, group.sortDirection);
     }
-    this.addLayersToMap(layers.reverse() as CatalogItemLayer[], event);
+    const catalogLayers = layers.reverse() as CatalogItemLayer[];
+    if (catalogLayers.length === 0) {
+      this.store().state.update(group, { added: false });
+      return;
+    }
+
+    const mapLayerGroup = this.store().state.get(group).mapLayerGroup;
+    const layerController = this.map().layerController;
+    const existingGroupIsOnMap =
+      mapLayerGroup?.id !== undefined &&
+      layerController.getById(mapLayerGroup.id) === mapLayerGroup;
+    const hasExistingLayer = catalogLayers.some(
+      (layer) => layerController.getById(layer.id) !== undefined
+    );
+    const hasBaseLayer = catalogLayers.some(
+      (layer) => layer.options.baseLayer === true
+    );
+    if (existingGroupIsOnMap || hasExistingLayer || hasBaseLayer) {
+      this.addLayersToMap(catalogLayers, event);
+      return;
+    }
+
+    this.isAddingLayers.next(true);
+    const layers$ = catalogLayers.map((layer) =>
+      this.layerService.createAsyncLayer(this.prepareCatalogLayerOptions(layer))
+    );
+    zip(...layers$).subscribe((layers) => {
+      if (!this.store().state.get(group).added) {
+        this.isAddingLayers.next(false);
+        return;
+      }
+
+      const validLayers = layers.filter((layer): layer is Layer => !!layer);
+      const validCatalogLayers = catalogLayers.filter(
+        (_layer, index) => layers[index] !== undefined
+      );
+      if (validLayers.length > 0) {
+        const layerGroup = new LayerGroup(validLayers, {
+          type: 'group',
+          title: group.title
+        });
+        this.store().state.updateMany(validCatalogLayers, { added: true });
+        this.store().state.update(group, {
+          added: validLayers.length === catalogLayers.length,
+          mapLayerGroup: layerGroup
+        });
+        if (event.event.type === 'click') {
+          this.map().layersAddedByClick$.next(validLayers);
+        }
+        layerController.add(layerGroup);
+      } else {
+        this.store().state.update(group, {
+          added: false,
+          mapLayerGroup: undefined
+        });
+      }
+      this.isAddingLayers.next(false);
+    });
   }
 
   /**
@@ -297,9 +361,33 @@ export class CatalogBrowserComponent implements OnInit, OnDestroy {
    */
   private removeGroupFromMap(group: CatalogItemGroup) {
     const layers = (group.items ?? []).filter((item) => {
-      const added = this.store().state.get(item).added || false;
-      return this.isLayer(item) && added === true;
+      return this.isLayer(item);
     });
-    this.removeLayersFromMap(layers as CatalogItemLayer[]);
+    const mapLayerGroup = this.store().state.get(group).mapLayerGroup;
+    this.store().state.updateMany(layers, { added: false });
+    this.store().state.update(group, {
+      added: false,
+      mapLayerGroup: undefined
+    });
+
+    const removeGroup = () => {
+      if (mapLayerGroup?.id !== undefined) {
+        const currentGroup = this.map().layerController.getById(
+          mapLayerGroup.id
+        );
+        if (currentGroup === mapLayerGroup) {
+          this.map().layerController.remove(mapLayerGroup);
+        }
+      }
+      this._removeLayersFromMap(layers as CatalogItemLayer[]);
+    };
+
+    if (this.isAddingLayers.value) {
+      this.isAddingLayers
+        .pipe(first((value) => value === false))
+        .subscribe(() => removeGroup());
+    } else {
+      removeGroup();
+    }
   }
 }
