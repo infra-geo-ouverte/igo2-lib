@@ -1,61 +1,47 @@
 import {
+  AfterViewInit,
   Directive,
   ElementRef,
-  HostListener,
-  OnInit,
+  OnDestroy,
+  Renderer2,
   inject,
   output
 } from '@angular/core';
-
-import { BehaviorSubject } from 'rxjs';
-
-import { Feature } from '../shared/feature.interfaces';
-import { FeatureDetailsComponent } from './feature-details.component';
 
 @Directive({
   // This directive allow to view the route between the user coordinates and the feature
   selector: '[igoFeatureDetailsDirective]'
 })
-export class FeatureDetailsDirective implements OnInit {
-  private el = inject(ElementRef);
+export class FeatureDetailsDirective implements AfterViewInit, OnDestroy {
+  private el = inject(ElementRef<HTMLElement>);
+  private renderer = inject(Renderer2);
+  private removeClickListener?: () => void;
 
-  private component: FeatureDetailsComponent;
+  readonly routingEvent = output<void>();
 
-  get feature() {
-    return this.component.feature;
-  }
-  feature$ = new BehaviorSubject<Feature | undefined>(undefined);
-
-  readonly routingEvent = output();
-
-  @HostListener('selectFeature')
-  setFeature() {
-    this.feature$.next(this.feature());
+  ngAfterViewInit(): void {
+    this.removeClickListener = this.renderer.listen(
+      this.el.nativeElement,
+      'click',
+      (event: Event) => this.onClick(event)
+    );
   }
 
-  constructor() {
-    const component = inject(FeatureDetailsComponent, { self: true });
-
-    this.component = component;
+  ngOnDestroy(): void {
+    this.removeClickListener?.();
   }
 
-  ngOnInit() {
-    this.feature$.subscribe(() => {
-      if (this.feature()?.geometry) {
-        this.bindClicking();
-      }
-    });
-  }
+  private onClick(event: Event): void {
+    if (!(event.target instanceof Element)) {
+      return;
+    }
 
-  bindClicking() {
-    setTimeout(() => {
-      const routeElement = this.el.nativeElement.querySelector('span.routing');
-      if (routeElement) {
-        routeElement.addEventListener('click', () => {
-          // TODO: The 'emit' function requires a mandatory void argument
-          this.routingEvent.emit();
-        });
-      }
-    }, 1);
+    if (!event.target.closest('span.routing')) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    this.routingEvent.emit();
   }
 }

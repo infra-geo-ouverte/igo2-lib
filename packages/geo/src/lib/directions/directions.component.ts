@@ -152,13 +152,13 @@ export class DirectionsComponent implements OnInit, OnDestroy {
     this.queryService.queryEnabled = false;
     this.initEntityStores();
     setTimeout(() => {
-      initStopsFeatureStore(
-        this.stopsFeatureStore(),
+      initRoutesFeatureStore(
+        this.routesFeatureStore(),
         this.languageService,
         this.layerService
       );
-      initRoutesFeatureStore(
-        this.routesFeatureStore(),
+      initStopsFeatureStore(
+        this.stopsFeatureStore(),
         this.languageService,
         this.layerService
       );
