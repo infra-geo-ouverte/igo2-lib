@@ -102,12 +102,14 @@ export class ShareMapEncoder {
 
   /**
    * Filters layers to include only LayerGroups or LayerItems with a valid ServiceType.
+   * Layers hidden from the layer list (e.g. the layers linked to a base map) are not user content.
    */
   private isLayerSharable(layers: AnyLayer[]): AnyLayer[] {
     return layers.filter(
       (layer) =>
         isLayerGroup(layer) ||
         (isLayerItem(layer) &&
+          layer.showInLayerList !== false &&
           ServiceType.includes(layer.dataSource?.options?.type as ServiceType))
     );
   }

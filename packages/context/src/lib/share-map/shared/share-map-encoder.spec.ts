@@ -302,6 +302,38 @@ describe('ShareMapEncoder', () => {
     });
   });
 
+  describe('Layers hidden from the layer list', () => {
+    const createStubLayer = (id: string, showInLayerList: boolean) =>
+      ({
+        dataSource: {
+          options: {
+            type: 'wms',
+            url: 'http://test.com',
+            params: { LAYERS: id }
+          }
+        },
+        visible: true,
+        opacity: 1,
+        zIndex: 1,
+        type: 'raster',
+        showInLayerList,
+        options: { id }
+      }) as unknown as ImageLayer;
+
+    it('should not share layers that are not shown in the layer list', () => {
+      const { layers } = SHARE_MAP_DEFS;
+      const urlParams = new URLSearchParams();
+
+      shareMapEncoder['buildQueryUrl'](
+        [createStubLayer('shown', true), createStubLayer('linked', false)],
+        urlParams
+      );
+
+      expect(urlParams.get(layers.key)).toContain('[shown]n');
+      expect(urlParams.get(layers.key)).not.toContain('linked');
+    });
+  });
+
   describe('Special Characters Encoding', () => {
     it('should encode layer names with special characters', () => {
       const { layers, urlsKey } = SHARE_MAP_DEFS;
