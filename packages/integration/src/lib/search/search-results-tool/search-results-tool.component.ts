@@ -30,6 +30,7 @@ import {
   FEATURE,
   Feature,
   FeatureDetailsComponent,
+  FeatureDetailsDirective,
   FeatureMotion,
   FeatureStore,
   IgoMap,
@@ -87,6 +88,7 @@ import { SearchState } from '../search.state';
     `
   ],
   imports: [
+    FeatureDetailsDirective,
     FlexibleComponent,
     SearchResultsComponent,
     SearchResultAddButtonComponent,
@@ -523,6 +525,7 @@ export class SearchResultsToolComponent implements OnInit, OnDestroy {
 
   getRoute() {
     this.toolState.toolbox.activateTool('directions');
+    this.toolState.openSidenav$.next(true);
     this.directionState.stopsStore.clearStops();
     setTimeout(() => {
       let routingCoordLoaded = false;
