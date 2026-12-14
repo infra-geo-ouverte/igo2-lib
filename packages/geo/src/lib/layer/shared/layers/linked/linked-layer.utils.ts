@@ -52,7 +52,7 @@ export function isLayerLinkedTogether(
   const links = masterLink!.options.linkedLayers!.links;
   if (isMasterRelation) {
     const child = masterLink === layerA ? layerB : layerA;
-    return !!getLayerLinks(links ?? [], child, property);
+    return getLayerLinks(links ?? [], child, property).length > 0;
   }
 
   const potentialLinks = getLayerLinks(links ?? [], layerA, property);
