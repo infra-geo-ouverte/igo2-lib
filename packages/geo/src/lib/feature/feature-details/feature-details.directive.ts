@@ -1,37 +1,16 @@
-import {
-  AfterViewInit,
-  Directive,
-  ElementRef,
-  OnDestroy,
-  Renderer2,
-  inject,
-  output
-} from '@angular/core';
+import { Directive, output } from '@angular/core';
 
 @Directive({
   // This directive allow to view the route between the user coordinates and the feature
-  selector: '[igoFeatureDetailsDirective]'
+  selector: '[igoFeatureDetailsDirective]',
+  host: {
+    '(click)': 'onClick($event)'
+  }
 })
-export class FeatureDetailsDirective implements AfterViewInit, OnDestroy {
-  private el = inject(ElementRef<HTMLElement>);
-  private renderer = inject(Renderer2);
-  private removeClickListener?: () => void;
-
+export class FeatureDetailsDirective {
   readonly routingEvent = output<void>();
 
-  ngAfterViewInit(): void {
-    this.removeClickListener = this.renderer.listen(
-      this.el.nativeElement,
-      'click',
-      (event: Event) => this.onClick(event)
-    );
-  }
-
-  ngOnDestroy(): void {
-    this.removeClickListener?.();
-  }
-
-  private onClick(event: Event): void {
+  protected onClick(event: Event): void {
     if (!(event.target instanceof Element)) {
       return;
     }

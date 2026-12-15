@@ -97,6 +97,9 @@ export class Linked {
     if (!this.children.includes(layer)) {
       this.children.push(layer);
     }
+    // A child added before its master (see init) must still know its master
+    // so deletion and move stay synchronized.
+    layer.linkMaster = this;
 
     this.getLayerLinks(layer).forEach((link) => {
       if (link.bidirectionnal) {
