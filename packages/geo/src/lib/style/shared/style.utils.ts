@@ -160,16 +160,8 @@ export function randomOlFlatStyle(): FlatStyleLike {
   const red = randomChannel();
   const green = randomChannel();
   const blue = randomChannel();
-
-  return {
-    'stroke-color': [red, green, blue, 1],
-    'stroke-width': 2,
-    'fill-color': [red, green, blue, 0.4],
-    'circle-radius': 5,
-    'circle-stroke-color': [red, green, blue, 1],
-    'circle-stroke-width': 2,
-    'circle-fill-color': [red, green, blue, 0.4],
-    'text-value': ['case', ['has', '_mapTitle'], ['get', '_mapTitle'], ''],
+  const textStyle = {
+    'text-value': ['string', ['get', '_mapTitle'], ''],
     'text-offset-x': 5,
     'text-offset-y': -5,
     'text-font': DEFAULT_TEXT_FONT,
@@ -178,6 +170,36 @@ export function randomOlFlatStyle(): FlatStyleLike {
     'text-stroke-width': DEFAULT_TEXT_STROKE_WIDTH,
     'text-overflow': true
   };
+
+  return [
+    {
+      filter: ['==', ['geometry-type'], 'Point'],
+      style: {
+        ...textStyle,
+        'circle-radius': 5,
+        'circle-stroke-color': [red, green, blue, 1],
+        'circle-stroke-width': 2,
+        'circle-fill-color': [red, green, blue, 0.4]
+      }
+    },
+    {
+      filter: ['==', ['geometry-type'], 'LineString'],
+      style: {
+        ...textStyle,
+        'stroke-color': [red, green, blue, 1],
+        'stroke-width': 2
+      }
+    },
+    {
+      filter: ['==', ['geometry-type'], 'Polygon'],
+      style: {
+        ...textStyle,
+        'stroke-color': [red, green, blue, 1],
+        'stroke-width': 2,
+        'fill-color': [red, green, blue, 0.4]
+      }
+    }
+  ];
 }
 
 export function clusterOlStyleFunction(

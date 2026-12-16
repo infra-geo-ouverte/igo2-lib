@@ -90,6 +90,7 @@ export class VectorTileLayer extends Layer {
   }
 
   private async setStyle(value: AnyStyle | undefined): Promise<void> {
+    this.options.style = value;
     if (!value) {
       this.ol.setStyle(undefined);
     } else if (this.styleService) {

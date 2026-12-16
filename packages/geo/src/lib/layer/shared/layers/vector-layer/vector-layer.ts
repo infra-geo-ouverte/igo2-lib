@@ -194,6 +194,7 @@ export class VectorLayer extends Layer {
   }
 
   private async setStyle(value: AnyStyle | undefined): Promise<void> {
+    this.options.style = value;
     const revision = ++this.styleRevision;
     if (!value) {
       this.ol.setStyle(undefined);

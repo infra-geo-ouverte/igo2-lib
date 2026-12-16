@@ -75,23 +75,56 @@ describe('StyleService', () => {
 
       const result = await service.getStyle(geostylerStyle, olLayer);
 
-      expect(result).toEqual({
-        'stroke-color': [25, 51, 76, 1],
-        'stroke-width': 2,
-        'fill-color': [25, 51, 76, 0.4],
-        'circle-radius': 5,
-        'circle-stroke-color': [25, 51, 76, 1],
-        'circle-stroke-width': 2,
-        'circle-fill-color': [25, 51, 76, 0.4],
-        'text-value': ['case', ['has', '_mapTitle'], ['get', '_mapTitle'], ''],
-        'text-offset-x': 5,
-        'text-offset-y': -5,
-        'text-font': '12px Calibri,sans-serif',
-        'text-fill-color': '#000',
-        'text-stroke-color': '#fff',
-        'text-stroke-width': 3,
-        'text-overflow': true
-      });
+      expect(result).toEqual([
+        {
+          filter: ['==', ['geometry-type'], 'Point'],
+          style: {
+            'text-value': ['string', ['get', '_mapTitle'], ''],
+            'text-offset-x': 5,
+            'text-offset-y': -5,
+            'text-font': '12px Calibri,sans-serif',
+            'text-fill-color': '#000',
+            'text-stroke-color': '#fff',
+            'text-stroke-width': 3,
+            'text-overflow': true,
+            'circle-radius': 5,
+            'circle-stroke-color': [25, 51, 76, 1],
+            'circle-stroke-width': 2,
+            'circle-fill-color': [25, 51, 76, 0.4]
+          }
+        },
+        {
+          filter: ['==', ['geometry-type'], 'LineString'],
+          style: {
+            'text-value': ['string', ['get', '_mapTitle'], ''],
+            'text-offset-x': 5,
+            'text-offset-y': -5,
+            'text-font': '12px Calibri,sans-serif',
+            'text-fill-color': '#000',
+            'text-stroke-color': '#fff',
+            'text-stroke-width': 3,
+            'text-overflow': true,
+            'stroke-color': [25, 51, 76, 1],
+            'stroke-width': 2
+          }
+        },
+        {
+          filter: ['==', ['geometry-type'], 'Polygon'],
+          style: {
+            'text-value': ['string', ['get', '_mapTitle'], ''],
+            'text-offset-x': 5,
+            'text-offset-y': -5,
+            'text-font': '12px Calibri,sans-serif',
+            'text-fill-color': '#000',
+            'text-stroke-color': '#fff',
+            'text-stroke-width': 3,
+            'text-overflow': true,
+            'stroke-color': [25, 51, 76, 1],
+            'stroke-width': 2,
+            'fill-color': [25, 51, 76, 0.4]
+          }
+        }
+      ]);
     });
 
     it('should return undefined legend when no engine matches', async () => {

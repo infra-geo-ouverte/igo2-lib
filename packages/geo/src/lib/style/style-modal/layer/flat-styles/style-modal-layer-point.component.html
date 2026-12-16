@@ -1,0 +1,35 @@
+<div class="color-picker" [formGroup]="formGroup()">
+  <span>
+    <mat-icon>format_color_fill</mat-icon>
+    {{ 'igo.geo.style.fill' | translate }}
+  </span>
+  <igo-color-picker-form-field outputFormat="hex" formControlName="fillColor" />
+  <span>
+    <mat-icon>border_color</mat-icon>
+    {{ 'igo.geo.style.stroke' | translate }}
+  </span>
+  <igo-color-picker-form-field
+    outputFormat="hex"
+    formControlName="strokeColor"
+  />
+  <span>
+    <mat-icon>line_weight</mat-icon>
+    {{ 'igo.geo.style.strokeWidth' | translate }}
+  </span>
+  <mat-form-field>
+    <input
+      matInput
+      formControlName="strokeWidth"
+      type="number"
+      min="1"
+      max="5"
+    />
+  </mat-form-field>
+  <span>
+    <mat-icon>linear_scale</mat-icon>
+    {{ 'igo.geo.style.radius' | translate }}
+  </span>
+  <mat-form-field>
+    <input matInput formControlName="radius" type="number" min="1" max="50" />
+  </mat-form-field>
+</div>
