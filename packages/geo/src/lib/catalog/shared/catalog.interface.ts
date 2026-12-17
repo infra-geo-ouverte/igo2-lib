@@ -78,7 +78,13 @@ export interface CatalogItemGroup extends CatalogItem {
 }
 
 export interface CatalogItemState extends EntityState {
+  /** For a group, whether all its layers are added to the map */
   added?: boolean;
+  /** Group only: some, but not all, of its layers are added to the map */
+  partiallyAdded?: boolean;
+  /** Group only: an operation on the group is in progress */
+  pending?: boolean;
+  /** Group only: the LayerGroup created on the map for this catalog group */
   mapLayerGroup?: LayerGroup;
 }
 

@@ -2,12 +2,15 @@ import { AsyncPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   OnDestroy,
   OnInit,
+  inject,
   input,
   model,
   output
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
@@ -66,6 +69,11 @@ export class CatalogBrowserGroupComponent implements OnInit, OnDestroy {
    */
   added$ = new BehaviorSubject<boolean>(false);
   preview$ = new BehaviorSubject<boolean>(false);
+  /**
+   * Whether an operation on the group is in progress
+   */
+  private pending$ = new BehaviorSubject<boolean>(false);
+  private destroyRef = inject(DestroyRef);
   /**
    * Whether the toggle button is disabled
    * @internal
@@ -131,7 +139,9 @@ export class CatalogBrowserGroupComponent implements OnInit, OnDestroy {
   ngOnInit() {
     const group = this.group();
     this.store.load(group.items ?? []);
-    this.evaluateAdded();
+    this.state()
+      .change$.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.evaluateState());
     this.evaluateDisabled(this.collapsed());
     if (group.sortDirection !== undefined) {
       this.store.view.sort({
@@ -177,22 +187,19 @@ export class CatalogBrowserGroupComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * When a layer is added or removed, evaluate if all the layers of the group
-   * are now added or removed. If so, consider that the group itself is added
-   * or removed.
+   * Forward the layer event. The group state is then re-evaluated from the
+   * shared state once the map is updated.
    * @internal
    * @param event Layer added change event
    */
   onLayerAddedChange(event: AddedChangeEmitter) {
     this.layerAddedChange.emit(event);
-    this.tryToggleGroup(event);
   }
 
   /**
    * Emit added change event with added = true
    */
   private add(event: Event) {
-    this.added$.next(true);
     this.addedChange.emit({
       added: true,
       group: this.group(),
@@ -201,10 +208,9 @@ export class CatalogBrowserGroupComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Emit added change event with added = true
+   * Emit added change event with added = false
    */
   private remove(event: Event) {
-    this.added$.next(false);
     this.addedChange.emit({
       added: false,
       group: this.group(),
@@ -217,36 +223,20 @@ export class CatalogBrowserGroupComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * If all the layers of the group added or removed, add or remove the group itself.
-   * @param event The last layer added change event to occur
+   * The group state (added, pending) is computed by the catalog browser
+   * and shared through the state manager.
    */
-  private tryToggleGroup(event: AddedChangeEmitter) {
-    const added = event.added;
-    const layer = event.layer;
-
-    const layersAdded = this.store.view
-      .all()
-      .filter((item: CatalogItem) => item.id !== layer.id)
-      .map((item: CatalogItem) => this.state().get(item).added || false);
-
-    if (layersAdded.every((value) => value === added)) {
-      added ? this.add(event.event) : this.remove(event.event);
-    } else if (this.added$.value === true) {
-      this.added$.next(false);
-    }
-  }
-
-  private evaluateAdded() {
-    const added = this.store.all().every((item: CatalogItem) => {
-      return (this.state().get(item).added || false) === true;
-    });
-    this.added$.next(added);
+  private evaluateState() {
+    const { added, pending } = this.state().get(this.group());
+    this.added$.next(added ?? false);
+    this.pending$.next(pending ?? false);
+    this.evaluateDisabled(this.collapsed());
   }
 
   private evaluateDisabled(collapsed: boolean) {
-    let disabled = false;
+    let disabled = this.pending$.value;
     if (this.toggleCollapsed() === false) {
-      disabled = collapsed;
+      disabled = disabled || collapsed;
     }
     this.disabled$.next(disabled);
   }
