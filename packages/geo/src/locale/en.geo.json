@@ -235,6 +235,7 @@
         "layer": "Layer",
         "name": "Layer name",
         "group": {
+          "group": "Group",
           "name": "Group name",
           "create": "Create group",
           "rename": "Rename group",

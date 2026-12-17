@@ -235,6 +235,7 @@
         "layer": "Couche",
         "name": "Nom de la couche",
         "group": {
+          "group": "Groupe",
           "name": "Nom du groupe",
           "create": "Créer un groupe",
           "rename": "Renommer le groupe",
