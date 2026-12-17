@@ -202,7 +202,7 @@ export class LayerListComponent implements AfterViewInit {
   dropNodeError(details: DropPermission): void {
     this.messageService.alert(
       details.message!,
-      'igo.geo.layer.layer',
+      'igo.geo.layer.group.group',
       undefined,
       details.params
     );

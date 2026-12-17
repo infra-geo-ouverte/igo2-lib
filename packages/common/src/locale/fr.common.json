@@ -12,7 +12,7 @@
       "dragDrop": {
         "cannot": {
           "dropInsideItself": "Impossible de bouger l'item à l'intérieur de lui-même",
-          "maxLevel": "Le maximum de niveau hiérarchique est atteint ({{value}})"
+          "maxLevel": "Le nombre maximal de niveaux hiérarchiques est atteint ({{value}})"
         }
       },
       "formDialog": {
