@@ -45,15 +45,22 @@
         <mat-icon>delete</mat-icon>
       </button>
     } @else {
+      @let partial = (status$ | async) === 'partial';
       <button
         mat-icon-button
         tooltip-position="below"
         matTooltipShowDelay="500"
-        [matTooltip]="'igo.geo.catalog.group.addToMap' | translate"
+        [matTooltip]="
+          (partial
+            ? 'igo.geo.catalog.group.completeOnMap'
+            : 'igo.geo.catalog.group.addToMap'
+          ) | translate
+        "
+        [color]="partial ? 'primary' : ''"
         [disabled]="disabled$ | async"
         (click)="onToggleClick($event)"
       >
-        <mat-icon>add</mat-icon>
+        <mat-icon>{{ partial ? 'playlist_add' : 'add' }}</mat-icon>
       </button>
     }
   </div>
