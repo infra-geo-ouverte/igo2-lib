@@ -257,7 +257,12 @@ export class CatalogBrowserLayerComponent implements OnInit, OnDestroy {
   isVisible() {
     const layerValue = this.layer();
     if (layerValue?.id) {
-      const layer = this.map().layerController.getById(layerValue?.id);
+      const layerController = this.map().layerController;
+      // A layer restored from a shared link gets its own id, but keeps the
+      // catalog layer id as its source id.
+      const layer =
+        layerController.getById(layerValue.id) ??
+        layerController.getBySourceId(layerValue.id);
       this.isVisible$.next(layer?.displayed ?? false);
     }
   }

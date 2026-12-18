@@ -13,9 +13,28 @@ import {
 import { EntityStore, EntityStoreWatcher } from '@igo2/common/entity';
 import { ListComponent, ListItemDirective } from '@igo2/common/list';
 
-import { BehaviorSubject, first, zip } from 'rxjs';
+import {
+  BehaviorSubject,
+  Observable,
+  catchError,
+  defaultIfEmpty,
+  defer,
+  finalize,
+  first,
+  forkJoin,
+  map,
+  of,
+  switchMap,
+  take
+} from 'rxjs';
 
-import { Layer, isLayerItem } from '../../layer';
+import {
+  AnyLayer,
+  Layer,
+  LayerGroup,
+  isLayerGroup,
+  isLayerItem
+} from '../../layer';
 import { LayerService } from '../../layer/shared/layer.service';
 import { IgoMap } from '../../map/shared/map';
 import {
@@ -30,6 +49,9 @@ import {
 } from '../shared';
 import { CatalogBrowserGroupComponent } from './catalog-browser-group.component';
 import { CatalogBrowserLayerComponent } from './catalog-browser-layer.component';
+
+// Not prefixed with ID_GROUP_PREFIX so the id is kept when a context is saved
+const CATALOG_GROUP_ID_PREFIX = 'catalog-group_';
 
 /**
  * Component to browse a catalog's groups and layers and display them on a map.
@@ -83,7 +105,10 @@ export class CatalogBrowserComponent implements OnInit, OnDestroy {
    */
   readonly toggleCollapsedGroup = input(true);
 
-  private isAddingLayers = new BehaviorSubject(false);
+  /**
+   * Number of asynchronous add operations in progress
+   */
+  private pendingOperations = new BehaviorSubject(0);
 
   /**
    * @internal
@@ -153,7 +178,9 @@ export class CatalogBrowserComponent implements OnInit, OnDestroy {
    */
   onGroupAddedChange(event: AddedChangeGroupEmitter) {
     const group = event.group;
-    this.store().state.update(group, { added: event.added }, false);
+    this.store().state.updateMany(this.getGroupLayers(group), {
+      added: event.added
+    });
     event.added
       ? this.addGroupToMap(group, event)
       : this.removeGroupFromMap(group);
@@ -180,36 +207,104 @@ export class CatalogBrowserComponent implements OnInit, OnDestroy {
 
   /**
    * Add multiple layers to map
-   * @param layers Catalog layers
+   * @param catalogLayers Catalog layers
+   * @param group When defined, the layers are added inside the map group of this catalog group
    */
   private addLayersToMap(
     catalogLayers: CatalogItemLayer[],
-    event: AddedChangeEmitter | AddedChangeGroupEmitter | undefined
+    event: AddedChangeEmitter | AddedChangeGroupEmitter | undefined,
+    group?: CatalogItemGroup
   ) {
-    this.isAddingLayers.next(true);
-    const layers$ = catalogLayers.map((layer) => {
-      if (
-        layer.options.sourceOptions &&
-        !layer.options.sourceOptions.optionsFromApi
-      ) {
-        layer.options.sourceOptions.optionsFromApi = true;
-      }
-      const catalog = this.catalog();
-      if (catalog?.profils?.length) {
-        layer.options.security = { profils: catalog.profils };
-      }
-      layer.options.id = layer.id;
-      return this.layerService.createAsyncLayer(layer.options);
-    });
-    zip(...layers$).subscribe((layers) => {
+    // The map group is created once the layers are ready, so it never shows up empty
+    const added$ = this.createCatalogLayers$(catalogLayers).pipe(
+      switchMap((layers) => {
+        const hasContent =
+          layers.some((layer) => !!layer) ||
+          catalogLayers.some((layer) => !!this.findLayerOnMap(layer));
+        const mapGroup$: Observable<LayerGroup | undefined> =
+          group && hasContent
+            ? this.getOrCreateMapGroup$(group)
+            : of(undefined);
+        return mapGroup$.pipe(map((mapGroup) => ({ mapGroup, layers })));
+      })
+    );
+
+    this.track(added$).subscribe(({ mapGroup, layers }) => {
       const validLayers = layers.filter((l): l is Layer => l !== undefined);
       if (event?.event?.type === 'click' && event?.added) {
         this.map().layersAddedByClick$.next(validLayers);
       }
-      this.store().state.updateMany(catalogLayers, { added: true });
+      const state = this.store().state;
+      state.updateMany(
+        catalogLayers.filter((_layer, index) => layers[index] !== undefined),
+        { added: true }
+      );
+      state.updateMany(
+        catalogLayers.filter((_layer, index) => layers[index] === undefined),
+        { added: false }
+      );
       this.map().layerController.add(...validLayers);
-      this.isAddingLayers.next(false);
+      if (mapGroup) {
+        this.fillMapGroup(mapGroup, catalogLayers);
+      }
     });
+  }
+
+  /**
+   * Create the layers of a catalog. A layer that fails or is unavailable
+   * resolves to undefined without affecting the others.
+   */
+  private createCatalogLayers$(
+    catalogLayers: CatalogItemLayer[]
+  ): Observable<(Layer | undefined)[]> {
+    if (!catalogLayers.length) {
+      return of([]);
+    }
+    // createAsyncLayer may never complete, hence the take(1)
+    return forkJoin(
+      catalogLayers.map((layer) => {
+        if (
+          layer.options.sourceOptions &&
+          !layer.options.sourceOptions.optionsFromApi
+        ) {
+          layer.options.sourceOptions.optionsFromApi = true;
+        }
+        const catalog = this.catalog();
+        if (catalog?.profils?.length) {
+          layer.options.security = { profils: catalog.profils };
+        }
+        layer.options.id = layer.id;
+        return this.layerService.createAsyncLayer(layer.options).pipe(
+          take(1),
+          defaultIfEmpty(undefined),
+          catchError(() => of(undefined))
+        );
+      })
+    );
+  }
+
+  /**
+   * Track an asynchronous operation. The pending counter is always
+   * decremented, whether the operation completes, errors or is unsubscribed.
+   */
+  private track<T>(source$: Observable<T>): Observable<T> {
+    return defer(() => {
+      this.pendingOperations.next(this.pendingOperations.value + 1);
+      return source$.pipe(
+        finalize(() =>
+          this.pendingOperations.next(this.pendingOperations.value - 1)
+        )
+      );
+    });
+  }
+
+  /**
+   * Execute a callback once every pending operation is done
+   */
+  private whenIdle(callback: () => void) {
+    this.pendingOperations
+      .pipe(first((count) => count === 0))
+      .subscribe(callback);
   }
 
   /**
@@ -217,15 +312,7 @@ export class CatalogBrowserComponent implements OnInit, OnDestroy {
    * @param layers Catalog layers
    */
   private removeLayersFromMap(layers: CatalogItemLayer[]) {
-    if (this.isAddingLayers.value) {
-      this.isAddingLayers
-        .pipe(first((value) => value === false))
-        .subscribe((_isReady) => {
-          this._removeLayersFromMap(layers);
-        });
-    } else {
-      this._removeLayersFromMap(layers);
-    }
+    this.whenIdle(() => this._removeLayersFromMap(layers));
   }
 
   private _removeLayersFromMap(layers: CatalogItemLayer[]) {
@@ -282,24 +369,110 @@ export class CatalogBrowserComponent implements OnInit, OnDestroy {
     group: CatalogItemGroup,
     event: AddedChangeGroupEmitter
   ) {
-    let layers: CatalogItem[] = (group.items ?? []).filter((item) =>
-      this.isLayer(item)
-    );
+    const layers = this.getGroupLayers(group);
     if (group.sortDirection !== undefined) {
-      layers = this.sortCatalogItemsByTitle(layers, group.sortDirection);
+      this.sortCatalogItemsByTitle(layers, group.sortDirection);
     }
-    this.addLayersToMap(layers.reverse() as CatalogItemLayer[], event);
+    // The layer tree reverses the order of the layers it receives
+    layers.reverse();
+
+    // A base layer can't be part of a group, it is added on its own.
+    const baseLayers = layers.filter((layer) => layer.options.baseLayer);
+    if (baseLayers.length) {
+      this.addLayersToMap(baseLayers, event);
+    }
+    const groupableLayers = layers.filter((layer) => !layer.options.baseLayer);
+    if (groupableLayers.length) {
+      this.addLayersToMap(groupableLayers, event, group);
+    }
   }
 
   /**
-   * Remove all the layers of a group from map
+   * Remove all the layers of a group from map. The map group is removed too,
+   * unless it contains layers that don't belong to the catalog group.
    * @param group Catalog group
    */
   private removeGroupFromMap(group: CatalogItemGroup) {
-    const layers = (group.items ?? []).filter((item) => {
-      const added = this.store().state.get(item).added || false;
-      return this.isLayer(item) && added === true;
+    const layers = this.getGroupLayers(group);
+    this.whenIdle(() => {
+      this._removeLayersFromMap(layers);
+      const mapGroup = this.getMapGroup(group);
+      if (mapGroup && !mapGroup.children.length) {
+        this.map().layerController.remove(mapGroup);
+      }
     });
-    this.removeLayersFromMap(layers as CatalogItemLayer[]);
+  }
+
+  private getGroupLayers(group: CatalogItemGroup): CatalogItemLayer[] {
+    return (group.items ?? []).filter((item) =>
+      this.isLayer(item)
+    ) as CatalogItemLayer[];
+  }
+
+  /**
+   * The map group is identified by an id derived from the catalog group
+   */
+  private getMapGroupId(group: CatalogItemGroup): string {
+    return `${CATALOG_GROUP_ID_PREFIX}${this.catalog().id}_${group.id}`;
+  }
+
+  private getMapGroup(group: CatalogItemGroup): LayerGroup | undefined {
+    const layer = this.map().layerController.getById(this.getMapGroupId(group));
+    return layer && isLayerGroup(layer) ? layer : undefined;
+  }
+
+  private getOrCreateMapGroup$(
+    group: CatalogItemGroup
+  ): Observable<LayerGroup> {
+    const mapGroup = this.getMapGroup(group);
+    if (mapGroup) {
+      return of(mapGroup);
+    }
+    return this.layerService
+      .createAsyncGroup({
+        id: this.getMapGroupId(group),
+        type: 'group',
+        title: group.title
+      })
+      .pipe(
+        take(1),
+        map((created) => {
+          this.map().layerController.add(created);
+          return created;
+        })
+      );
+  }
+
+  /**
+   * Move the catalog layers that are on the map, but outside of any group,
+   * into the map group. An empty group is removed.
+   */
+  private fillMapGroup(
+    mapGroup: LayerGroup,
+    catalogLayers: CatalogItemLayer[]
+  ) {
+    const layerController = this.map().layerController;
+    const layersToMove = catalogLayers
+      .map((layer) => this.findLayerOnMap(layer))
+      .filter(
+        (layer): layer is AnyLayer =>
+          !!layer &&
+          !layer.parent &&
+          layerController.layersFlattened.includes(layer)
+      );
+    if (layersToMove.length) {
+      // moveInside keeps the given order, whereas catalogLayers is reversed
+      layerController.moveInside(mapGroup, ...layersToMove.reverse());
+    } else if (!mapGroup.children.length) {
+      layerController.remove(mapGroup);
+    }
+  }
+
+  private findLayerOnMap(layer: CatalogItemLayer): AnyLayer | undefined {
+    const layerController = this.map().layerController;
+    return (
+      layerController.getById(layer.id) ??
+      layerController.getBySourceId(layer.id)
+    );
   }
 }
