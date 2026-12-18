@@ -208,7 +208,8 @@ export class WMSDataSource extends DataSource {
       initOgcFilters &&
       initOgcFilters.enabled &&
       initOgcFilters.editable &&
-      (options.sourceFields || []).filter((sf) => !sf.values).length > 0
+      (!options.sourceFields.length ||
+        options.sourceFields.some((sf) => !sf.values))
     ) {
       this.wfsService?.getSourceFieldsFromWFS(options);
     }
