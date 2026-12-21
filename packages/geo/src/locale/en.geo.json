@@ -94,7 +94,8 @@
         },
         "failed": {
           "text": "Failed to export",
-          "title": "Failed to export features"
+          "title": "Failed to export features",
+          "tip": "The amount of data to export exceeds the allowed limit for this format. Please reduce the amount or use an alternative export format, such as Excel."
         },
         "popupBlocked": {
           "text": "</br>Enable the popup in your browser. </br>For Chrome and Edge, on the right into the Address Bar.</br>{{extraMessage}}",
