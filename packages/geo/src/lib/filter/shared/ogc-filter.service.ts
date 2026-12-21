@@ -46,11 +46,12 @@ export class OGCFilterService {
     }
 
     if (!ogcFilters.interfaceOgcFilters) {
-      ogcFilters.interfaceOgcFilters =
-        ogcFilterWriter.defineInterfaceFilterSequence(
-          ogcFilters.filters,
-          geometryField
-        );
+      ogcFilters.interfaceOgcFilters = ogcFilters.filters
+        ? ogcFilterWriter.defineInterfaceFilterSequence(
+            ogcFilters.filters,
+            geometryField
+          )
+        : [];
     } else {
       let interfaceFilters: OgcInterfaceFilterOptions[];
       if (!ogcFilters.advancedOgcFilters) {
