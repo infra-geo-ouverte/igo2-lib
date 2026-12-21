@@ -1,61 +1,26 @@
-import {
-  Directive,
-  ElementRef,
-  HostListener,
-  OnInit,
-  inject,
-  output
-} from '@angular/core';
-
-import { BehaviorSubject } from 'rxjs';
-
-import { Feature } from '../shared/feature.interfaces';
-import { FeatureDetailsComponent } from './feature-details.component';
+import { Directive, output } from '@angular/core';
 
 @Directive({
   // This directive allow to view the route between the user coordinates and the feature
-  selector: '[igoFeatureDetailsDirective]'
+  selector: '[igoFeatureDetailsDirective]',
+  host: {
+    '(click)': 'onClick($event)'
+  }
 })
-export class FeatureDetailsDirective implements OnInit {
-  private el = inject(ElementRef);
+export class FeatureDetailsDirective {
+  readonly routingEvent = output<void>();
 
-  private component: FeatureDetailsComponent;
+  protected onClick(event: Event): void {
+    if (!(event.target instanceof Element)) {
+      return;
+    }
 
-  get feature() {
-    return this.component.feature;
-  }
-  feature$ = new BehaviorSubject<Feature | undefined>(undefined);
+    if (!event.target.closest('span.routing')) {
+      return;
+    }
 
-  readonly routingEvent = output();
-
-  @HostListener('selectFeature')
-  setFeature() {
-    this.feature$.next(this.feature());
-  }
-
-  constructor() {
-    const component = inject(FeatureDetailsComponent, { self: true });
-
-    this.component = component;
-  }
-
-  ngOnInit() {
-    this.feature$.subscribe(() => {
-      if (this.feature()?.geometry) {
-        this.bindClicking();
-      }
-    });
-  }
-
-  bindClicking() {
-    setTimeout(() => {
-      const routeElement = this.el.nativeElement.querySelector('span.routing');
-      if (routeElement) {
-        routeElement.addEventListener('click', () => {
-          // TODO: The 'emit' function requires a mandatory void argument
-          this.routingEvent.emit();
-        });
-      }
-    }, 1);
+    event.preventDefault();
+    event.stopPropagation();
+    this.routingEvent.emit();
   }
 }
