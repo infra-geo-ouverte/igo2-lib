@@ -94,7 +94,8 @@
         },
         "failed": {
           "text": "Impossible d’exporter, problème de donnée rencontré.",
-          "title": "Problème d’exportation"
+          "title": "Problème d’exportation",
+          "tip": "La quantité de données à exporter dépasse la limite autorisée pour ce format. Veuillez diminuer la quantité ou utiliser un format d’exportation alternatif, comme Excel."
         },
         "popupBlocked": {
           "text": "</br>Veuillez autoriser l'ouverture des fenêtres (popup) dans votre fureteur. </br>Pour Chrome and Edge, à droite dans la barre d'adresse).</br>{{extraMessage}}",
