@@ -88,10 +88,17 @@ export class WmsWorkspaceService {
       linkProperties.properties.push(LinkedProperties.MINRESOLUTION);
     }
     let hasOgcFilters = false;
+    let ogcFiltersLink: LayersLinkProperties | undefined;
     if (
       (dataSource.options as OgcFilterableDataSourceOptions).ogcFilters?.enabled
     ) {
-      linkProperties.properties.push(LinkedProperties.OGCFILTERS);
+      // Filters can be edited from either the WMS layer or the table (WFS) layer
+      ogcFiltersLink = {
+        bidirectionnal: true,
+        syncedDelete: false,
+        linkedIds: [wfsLinkId],
+        properties: [LinkedProperties.OGCFILTERS]
+      };
       hasOgcFilters = true;
     }
     if (!layer.options.workspace?.maxResolution) {
@@ -108,6 +115,9 @@ export class WmsWorkspaceService {
       );
     }
     clonedLinks.push(linkProperties);
+    if (ogcFiltersLink) {
+      clonedLinks.push(ogcFiltersLink);
+    }
 
     // TODO: Démystifier ce bout de code
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
