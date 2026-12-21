@@ -196,7 +196,7 @@ class IndexedDbVectorLayerExtensionInstance implements VectorLayerExtensionInsta
     this.geoDB
       .update(
         this.context.options.sourceOptions?.url || this.context.id.toString(),
-        this.context.id,
+        String(this.context.id),
         geojsonObject,
         InsertSourceInsertDBEnum.User,
         `${this.context.options.title}-${this.context.id}-${new Date()}`

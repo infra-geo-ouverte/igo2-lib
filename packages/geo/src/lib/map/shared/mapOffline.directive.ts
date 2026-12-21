@@ -6,8 +6,14 @@ import { SubjectStatus } from '@igo2/utils';
 
 import { combineLatest, filter } from 'rxjs';
 
+import { XYZDataSourceOptions } from '../../datasource';
 import { DataSourceOptions } from '../../datasource/shared/datasources/datasource.interface';
-import { AnyLayer, isLayerGroup } from '../../layer';
+import {
+  AnyLayer,
+  OFFLINE_PACKAGES,
+  TileLayer,
+  isLayerGroup
+} from '../../layer';
 import { MapBrowserComponent } from '../map-browser/map-browser.component';
 import { IgoMap } from './map';
 
@@ -21,6 +27,7 @@ interface OfflinableSourceOptions extends DataSourceOptions {
 export class MapOfflineDirective implements AfterViewInit {
   private networkService = inject(NetworkService);
   private messageService = inject(MessageService);
+  private offlinePackages = inject(OFFLINE_PACKAGES, { optional: true });
 
   private component: MapBrowserComponent;
 
@@ -89,6 +96,18 @@ export class MapOfflineDirective implements AfterViewInit {
     }
   }
 
+  private isDownloadedPackage(layer: AnyLayer): boolean {
+    if (!this.offlinePackages || !(layer instanceof TileLayer)) {
+      return false;
+    }
+    const sourceOptions = layer.options.sourceOptions;
+    if (sourceOptions?.type !== 'xyz') {
+      return false;
+    }
+    const url = (sourceOptions as XYZDataSourceOptions).url;
+    return !!url && this.offlinePackages.isLayerDownloaded(url);
+  }
+
   private handleLayersOnlineState(
     online: boolean,
     forcedOffline: boolean,
@@ -108,6 +127,11 @@ export class MapOfflineDirective implements AfterViewInit {
       ) {
         offlinableByUrlSourceOptions = layer.options.sourceOptions;
       }
+
+      if (this.isDownloadedPackage(layer)) {
+        return;
+      }
+
       if (offlinableByUrlSourceOptions) {
         const type = offlinableByUrlSourceOptions.type;
         if (type === 'mvt') {

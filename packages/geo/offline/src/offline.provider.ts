@@ -10,12 +10,15 @@ import { ConfigService } from '@igo2/core/config';
 import {
   LAYER_PERSISTENCE,
   OFFLINE_LAYER_RESTORE,
+  OFFLINE_PACKAGES,
+  TILE_LOADER,
   VECTOR_LAYER_EXTENSIONS
 } from '@igo2/geo';
 
 import { GeoDB, GeoDataSyncService } from './geo';
 import { LayerDB } from './layer';
 import { OfflineFeature, OfflineFeatureKind } from './offline.interface';
+import { PackageManagerService } from './packages';
 import { GeoNetworkService } from './shared';
 import {
   IndexedDbLayerPersistenceService,
@@ -53,6 +56,19 @@ export function withIndexedDb(): OfflineFeature<'IndexedDb'> {
       {
         provide: OFFLINE_LAYER_RESTORE,
         useExisting: OfflineLayerRestoreService
+      },
+      {
+        provide: TILE_LOADER,
+        useFactory: () => {
+          const geoNetwork = inject(GeoNetworkService);
+          return {
+            load: (url: string) => geoNetwork.get(url, { responseType: 'blob' })
+          };
+        }
+      },
+      {
+        provide: OFFLINE_PACKAGES,
+        useExisting: PackageManagerService
       },
       IndexedDbVectorLayerExtension,
       {

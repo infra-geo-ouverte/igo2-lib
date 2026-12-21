@@ -7,7 +7,7 @@ export interface IgoDBSchema extends DBSchema {
   geoData: {
     value: GeoDBData;
     key: string;
-    indexes: { 'regionID-idx': string };
+    indexes: { 'regionIDs-idx': string };
   };
   layerData: {
     value: LayerDBData;

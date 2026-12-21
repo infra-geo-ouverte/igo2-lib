@@ -1,0 +1,51 @@
+:host {
+  display: flex;
+  flex-direction: column;
+}
+
+.table-container {
+  flex-grow: 1;
+  flex-basis: 5vh;
+  min-height: 170px;
+  max-height: 170vh;
+  overflow-y: auto;
+}
+
+.action-row {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 10px 10px 0;
+}
+
+.quota {
+  padding-left: 10px;
+}
+
+:host ::ng-deep {
+  .expired {
+    animation: blinking-red 2s infinite;
+    transform: scale(1);
+    font-weight: bold;
+  }
+
+  .expiring-soon {
+    color: var(--mat-sys-tertiary);
+    font-weight: bold;
+  }
+}
+
+@keyframes blinking-red {
+  0% {
+    transform: scale(0.95);
+  }
+  70% {
+    color: var(--mat-sys-error);
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(0.95);
+  }
+}

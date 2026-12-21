@@ -3,15 +3,13 @@ import { CompressedData, Compression } from '@igo2/utils';
 import { IDBPDatabase } from 'idb';
 import {
   Observable,
-  Subscription,
   concatMap,
   first,
   from,
   map,
   mergeMap,
   of,
-  switchMap,
-  zip
+  switchMap
 } from 'rxjs';
 
 import { IgoDBSchema } from '../shared/indexed-db/indexed-db.interface';
@@ -22,9 +20,6 @@ import { GeoDBData } from './geo-data.interface';
 export class GeoDB {
   private db$: Observable<IDBPDatabase<IgoDBSchema>>;
   private compression = new Compression();
-  public collisionsMap = new Map<number | string, string[]>();
-  public _newData = 0;
-  private revertObservablesSubscription!: Subscription;
 
   constructor() {
     this.db$ = from(createIndexedDb());
@@ -41,7 +36,7 @@ export class GeoDB {
    */
   update(
     url: string,
-    regionID: number | string,
+    regionID: string,
     object: object | Blob,
     insertSource: InsertSourceInsertDBEnum,
     insertEvent: string
@@ -53,54 +48,37 @@ export class GeoDB {
     ) as Observable<object | CompressedData>;
     const compress = object instanceof Blob ? true : false;
 
-    let geoDBData: GeoDBData;
-    const a = this.db$.pipe(
-      switchMap((db) => {
-        return object$.pipe(
-          first(),
-          switchMap((object) => {
-            geoDBData = {
+    return object$.pipe(
+      first(),
+      switchMap((object) =>
+        this.getGeoDBData(url).pipe(
+          concatMap((existing) => {
+            const regionIDs = existing?.regionIDs ?? [];
+            const geoDBData = {
               url,
-              regionID,
-              object: object,
+              regionIDs: regionIDs.includes(regionID)
+                ? regionIDs
+                : [...regionIDs, regionID],
+              object,
               compressed: compress,
               insertSource,
               insertEvent
             } satisfies GeoDBData;
-            return this.getGeoDBData(url);
-          }),
-          concatMap((res: GeoDBData | undefined) => {
-            const dbObject = res;
-            if (!dbObject) {
-              this._newData++;
-              return from(db.add('geoData', geoDBData)).pipe(
-                map(() => geoDBData)
-              );
-            } else {
-              const currentRegionID = dbObject.regionID;
-              if (currentRegionID !== regionID) {
-                const collisions = this.collisionsMap.get(currentRegionID);
-                if (collisions !== undefined) {
-                  collisions.push(dbObject.url);
-                  this.collisionsMap.set(currentRegionID, collisions);
-                } else {
-                  this.collisionsMap.set(currentRegionID, [dbObject.url]);
-                }
-              }
-              return this.customUpdate(geoDBData);
-            }
-          })
-        );
-      })
-    );
-    return a;
-  }
 
-  private customUpdate(geoDBData: GeoDBData): Observable<GeoDBData> {
-    const b = this.delete(geoDBData.url).pipe(
-      mergeMap(() => this.add(geoDBData))
+            if (!existing) {
+              return this.add(geoDBData);
+            }
+            if (
+              existing.regionIDs?.includes(regionID) &&
+              existing.insertEvent === insertEvent
+            ) {
+              return of(existing);
+            }
+            return this.put(geoDBData);
+          })
+        )
+      )
     );
-    return b;
   }
 
   add(geoDBData: GeoDBData): Observable<GeoDBData> {
@@ -145,79 +123,46 @@ export class GeoDB {
     );
   }
 
-  getRegionCountByID(id: number): Observable<number> {
-    return this.getRegionByID(id).pipe(
-      switchMap((datas) => {
-        return of(datas.length);
-      })
-    );
+  getRegionCountByID(id: string): Observable<number> {
+    return this.getRegionByID(id).pipe(map((datas) => datas.length));
   }
 
-  getRegionByID(id: number): Observable<GeoDBData[]> {
+  getRegionByID(id: string): Observable<GeoDBData[]> {
     if (!id) {
       return of([]);
     }
     const IDBKey: IDBKeyRange = IDBKeyRange.only(id);
     return this.db$.pipe(
       switchMap((db) =>
-        from(db?.getAllFromIndex('geoData', 'regionID-idx', IDBKey))
+        from(db.getAllFromIndex('geoData', 'regionIDs-idx', IDBKey))
       )
     );
   }
 
-  deleteByRegionID(id: number): Observable<void[]> {
+  /**
+   * Remove the region from every entry referencing it. An entry is deleted
+   * only when no other region uses it.
+   */
+  deleteByRegionID(id: string): Observable<void> {
     if (!id) {
-      return of([]);
+      return of(undefined);
     }
     return this.db$.pipe(
-      switchMap((db) => {
-        const tx = db.transaction('geoData', 'readwrite');
-        return of(tx);
-      }),
-      mergeMap((tx) =>
+      switchMap((db) =>
         this.getRegionByID(id).pipe(
-          concatMap((datas) => {
-            const promises = datas.map((data) => tx.store.delete(data.url));
-            promises.push(tx.done);
-            return from(Promise.all(promises));
+          switchMap((datas) => {
+            const tx = db.transaction('geoData', 'readwrite');
+            const operations: Promise<unknown>[] = datas.map((data) => {
+              const regionIDs = data.regionIDs.filter((r) => r !== id);
+              return regionIDs.length
+                ? tx.store.put({ ...data, regionIDs })
+                : tx.store.delete(data.url);
+            });
+            return from(Promise.all([...operations, tx.done]));
           })
         )
-      )
+      ),
+      map(() => undefined)
     );
-  }
-
-  resetCounters() {
-    this.resetCollisionsMap();
-    this._newData = 0;
-  }
-
-  resetCollisionsMap() {
-    this.collisionsMap = new Map();
-  }
-
-  revertCollisions(): void {
-    if (this.revertObservablesSubscription) {
-      this.revertObservablesSubscription.unsubscribe();
-    }
-    const revertObservables: Observable<GeoDBData>[] = [];
-    for (const [regionID, collisions] of this.collisionsMap) {
-      for (const url of collisions) {
-        revertObservables.push(
-          this.getGeoDBData(url).pipe(
-            first(),
-            concatMap((dbObject: GeoDBData | undefined) => {
-              const updatedObject = dbObject!;
-              updatedObject.regionID = regionID;
-              return this.customUpdate(updatedObject);
-            })
-          )
-        );
-      }
-    }
-    this.revertObservablesSubscription = zip(...revertObservables).subscribe();
-  }
-
-  get newData(): number {
-    return this._newData;
   }
 }
