@@ -53,7 +53,7 @@ describe('buildWfsBatchUrls', () => {
           srsName: 'EPSG:3857'
         }
       },
-      {} as WFSService,
+      { getSourceFieldsFromWFS: vi.fn() } as unknown as WFSService,
       new OGCFilterService()
     );
     const batches = Array.from(

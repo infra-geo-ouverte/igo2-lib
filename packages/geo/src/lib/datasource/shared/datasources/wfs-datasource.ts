@@ -96,7 +96,8 @@ export class WFSDataSource extends DataSource {
     if (
       (this.options as OgcFilterableDataSourceOptions).ogcFilters?.enabled &&
       (this.options as OgcFilterableDataSourceOptions).ogcFilters?.editable &&
-      (options.sourceFields || []).filter((sf) => !sf.values).length > 0
+      (!options.sourceFields?.length ||
+        options.sourceFields.some((sf) => !sf.values))
     ) {
       this.wfsService.getSourceFieldsFromWFS(this.options);
     }
